@@ -1,0 +1,63 @@
+/*
+ * The key finder popover. It hangs from the top right of the work area, under
+ * the button that opens it, and never reaches down over the keyboard.
+ */
+.finder {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* Full width less the margins on a phone, a fixed panel otherwise. */
+  width: min(calc(var(--grid) * 50), calc(100% - var(--space-4)));
+  max-height: calc(100% - var(--space-4));
+  padding: var(--space-2);
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-1);
+}
+
+.finder-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The title takes the spare room, pushing the controls to the right. */
+.finder-title {
+  flex: 1;
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.finder p {
+  flex: none;
+  margin: 0;
+}
+
+/* The picked notes, or the instruction when there are none. */
+.finder-notes {
+  color: var(--gray-6);
+}
+
+.finder-count {
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Results wrap like text and scroll when there are many. */
+.finder-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}

@@ -24,6 +24,17 @@ export interface Session {
    * input/player.ts.
    */
   readonly held: readonly number[]
+  /**
+   * Whether the keyboard is in selecting mode. While it is, each note played
+   * from any input toggles its pitch class in `selection` instead of just
+   * sounding and passing. Tools that collect notes (the key finder) turn it on.
+   */
+  readonly selecting: boolean
+  /**
+   * Pitch classes (0 is C) picked in selecting mode, lowest first. It is kept
+   * when selecting is switched off, so a tool can be closed and reopened.
+   */
+  readonly selection: readonly number[]
 }
 
 export const session = createStore<Session>({
@@ -31,4 +42,13 @@ export const session = createStore<Session>({
   chord: undefined,
   tuning: STANDARD_TUNING,
   held: [],
+  selecting: false,
+  selection: [],
 })
+
+/** Adds a pitch class to the selection, or removes it if it is already there. */
+export function toggleSelection(chroma: number): void {
+  const { selection } = session.get()
+  const next = selection.includes(chroma) ? selection.filter((other) => other !== chroma) : [...selection, chroma]
+  session.set({ selection: next.sort((a, b) => a - b) })
+}

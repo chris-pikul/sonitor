@@ -90,7 +90,20 @@
   fill: var(--gray-2);
 }
 
-/* Held down. This is the keyboard's one use of colour for state. */
+/*
+ * Picked in selecting mode, in every octave. The same hue as a held key but a
+ * step darker, so a press still shows on a picked key. These rules come after
+ * the out-of-scale ones so a picked key is coloured even outside the scale.
+ */
+.key.white.is-selected .key-body {
+  fill: var(--intent-select-5);
+}
+
+.key.black.is-selected .key-body {
+  fill: var(--intent-select-3);
+}
+
+/* Held down. Colour on the keys always means "active": held or picked. */
 .key.white.is-pressed .key-body {
   fill: var(--intent-select-6);
 }

@@ -3,13 +3,14 @@
  * are handled, whatever produced them. Every input (pointer, computer
  * keyboard, MIDI) calls `noteOn` and `noteOff` here, and the player does two
  * things with them: makes sound through the audio engine, and publishes the
- * held notes to the session so other widgets can react.
+ * held notes to the session so other widgets can react. In selecting mode it
+ * also toggles the note in the session's selection.
  */
 
 import { startNote, stopAllNotes, stopNote } from '../audio/engine.ts'
-import { session } from '../state/session.ts'
+import { session, toggleSelection } from '../state/session.ts'
 import { settings } from '../state/settings.ts'
-import { midiToFrequency } from '../theory/index.ts'
+import { OCTAVE, midiToFrequency } from '../theory/index.ts'
 
 /** MIDI note numbers run from 0 to 127. */
 const MIDI_NOTES = 128
@@ -46,6 +47,9 @@ export function noteOn(midi: number, source: string, velocity = settings.get().v
 
   startNote(midi, midiToFrequency(midi, session.get().tuning), velocity)
   publish()
+  // In selecting mode a press also picks (or unpicks) the note. Doing it here
+  // means the pointer, the computer keyboard, and MIDI all work the same way.
+  if (session.get().selecting) toggleSelection(midi % OCTAVE)
 }
 
 /** Lets go of a note for `source`. The sound stops once no input holds it. */

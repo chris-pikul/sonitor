@@ -1,7 +1,7 @@
 /**
  * The piano keys: an SVG that draws the keyboard, shows what the session says
- * about each key (held, in or out of the scale, part of the chord), and turns
- * pointer input into notes.
+ * about each key (held, picked, in or out of the scale, part of the chord),
+ * and turns pointer input into notes.
  */
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -84,6 +84,8 @@ export function Keys() {
   const held = useStore(session, (state) => state.held)
   const scale = useStore(session, (state) => state.scale)
   const chord = useStore(session, (state) => state.chord)
+  const selecting = useStore(session, (state) => state.selecting)
+  const selection = useStore(session, (state) => state.selection)
 
   const keys = useMemo(() => layoutKeys(size.width, size.height, octave), [size, octave])
 
@@ -106,6 +108,8 @@ export function Keys() {
   }, [scale, showDegrees])
   const root = chord && toChroma(chord.root)
   const pressed = useMemo(() => new Set(held), [held])
+  // Picked notes only show while a tool is collecting them.
+  const selectedMask = useMemo(() => (selecting ? chromaMask(selection) : 0), [selecting, selection])
 
   /**
    * The note each active pointer is on. A pointer that has slid off the keys
@@ -147,6 +151,7 @@ export function Keys() {
 
     const classes = ['key', black ? 'black' : 'white']
     if (pressed.has(midi)) classes.push('is-pressed')
+    if (inMask(selectedMask, midi)) classes.push('is-selected')
     if (scaleMask !== undefined && !inMask(scaleMask, midi)) classes.push('is-out')
 
     // C keys always carry their octave as a landmark; other names are optional.

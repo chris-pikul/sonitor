@@ -62,7 +62,7 @@ The app shell (`src/App.tsx`) is a header, a scrolling work area for widgets, an
 
 - Offline support comes from `vite-plugin-pwa` in `vite.config.ts` (generated Workbox service worker, auto-update, manifest defined inline). Everything the app needs must be a bundled or `public/` asset matched by `workbox.globPatterns`; never load fonts, scripts, or data from a CDN.
 - All music theory lives in `src/theory/`, a pure TypeScript library with no React, DOM, or audio imports. Widgets are thin views over it and import from `src/theory/index.ts`. Do not put theory logic in components.
-- Widgets are connected through one shared store, `session` in `src/state/session.ts`: the working `scale`, a `chord` to point out, the `tuning`, and the `held` notes. A widget that wants the keyboard to show something sets `scale` or `chord`; a widget that wants to know what is being played reads `held`. Do not keep per-widget copies of these.
+- Widgets are connected through one shared store, `session` in `src/state/session.ts`: the working `scale`, a `chord` to point out, the `tuning`, the `held` notes, and the `selecting` mode with its `selection`. A widget that wants the keyboard to show something sets `scale` or `chord`; a widget that wants to know what is being played reads `held`. Do not keep per-widget copies of these.
 - State lives in tiny stores outside React (`createStore`/`useStore` in `src/lib/store.ts`) so the audio engine and input code share it with components. `session` is not saved; `settings` (`src/state/settings.ts`: instrument, volume, octave, toggles, MIDI device) is persisted to `localStorage` and must hold only JSON values. `useStore` selectors must return a stable reference, so select fields directly.
 
 ### Playing notes (`src/input/`, `src/audio/`)
@@ -75,10 +75,15 @@ The flow is one direction: input source → `player` → audio engine + `session
 - **`input/computerKeyboard.ts`** uses the Ableton layout by physical key (`event.code`). It ignores key presses while a text field or drop-down has focus, which is why `Select` in `src/components/controls.tsx` blurs itself after a change.
 - **`input/midi.ts`** listens to every MIDI input and filters by the bound device per message.
 
+### Selecting mode and the key finder (`src/widgets/finder/`)
+
+- `session.selecting` puts the whole app in a note-picking mode: while it is on, `player.noteOn` toggles the played note's pitch class in `session.selection` (so pointer, typing, and MIDI all pick notes), and the keyboard colours picked keys in every octave (`is-selected`). Any tool that needs the user to choose notes should reuse this rather than add its own picking.
+- The key finder is a popover over the work area (`.app-work` in `App.tsx` is the anchor for such overlays; they must not cover the keyboard). Its button toggles `selecting`; `search.ts` ranks `findScales` results (exact matches, then scales whose tonic was picked); choosing a result sets `session.scale` and leaves the popover open.
+
 ### Keyboard widget (`src/widgets/keyboard/`)
 
 - `layout.ts` is pure geometry: it fits as many whole octaves (C to C, at most C1 to C8) as the width allows at a minimum key width, centred on the `octave` setting. `Keys.tsx` draws them as SVG at 1:1 pixels and handles pointers (multi-touch and glissando).
-- Key appearance is driven by classes on each key group: `is-pressed` (in `session.held`), `is-out` (not in `session.scale`, drawn in middle grays to look disabled but still playable), plus `.key-marker` shapes for the scale tonic and chord tones, and `.key-degree` text (scale degrees such as `b3`, from `formatDegree`) when the Degrees toggle is on. Colours are in `keyboard.css`.
+- Key appearance is driven by classes on each key group: `is-pressed` (in `session.held`), `is-selected` (picked in selecting mode), `is-out` (not in `session.scale`, drawn in middle grays to look disabled but still playable), plus `.key-marker` shapes for the scale tonic and chord tones, and `.key-degree` text (scale degrees such as `b3`, from `formatDegree`) when the Degrees toggle is on. Colours are in `keyboard.css`.
 - Shared option-row controls (buttons, toggles, drop-downs, sliders) are styled in `src/styles/controls.css`; reuse them in other widgets' headers.
 
 ### Theory library (`src/theory/`)

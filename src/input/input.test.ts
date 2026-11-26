@@ -17,7 +17,9 @@ import { startNote, stopAllNotes, stopNote } from '../audio/engine.ts'
 import { SAMPLE_NOTES, findInstrument, nearestSample, sampleFile } from '../audio/instruments.ts'
 import { createStore } from '../lib/store.ts'
 import { session } from '../state/session.ts'
-import { JUST_INTONATION } from '../theory/index.ts'
+import { JUST_INTONATION, formatScale } from '../theory/index.ts'
+import { findKeys } from '../widgets/finder/search.ts'
+import type { FinderScope } from '../widgets/finder/search.ts'
 import { isBlackKey, keyboardRange, layoutKeys } from '../widgets/keyboard/layout.ts'
 import { codeToMidi, controlKey, midiToKeyLabel } from './computerKeyboard.ts'
 import { parseMidiMessage } from './midi.ts'
@@ -119,6 +121,66 @@ describe('player', () => {
     noteOn(60, 'a', 1)
     expect(startNote).toHaveBeenCalledWith(60, expect.closeTo(264, 6), 1)
     session.set({ tuning: { ...session.get().tuning, temperament: Array.from({ length: 12 }, (_, i) => 2 ** (i / 12)) } })
+  })
+})
+
+describe('selecting mode', () => {
+  beforeEach(() => {
+    panic()
+    session.set({ selecting: false, selection: [] })
+  })
+
+  it('leaves the selection alone unless selecting', () => {
+    noteOn(60, 'a')
+    expect(session.get().selection).toEqual([])
+  })
+
+  it('toggles the pitch class of each note played, from any input', () => {
+    session.set({ selecting: true })
+    noteOn(64, 'pointer:1')
+    noteOn(60, 'keys')
+    noteOn(79, 'midi') // G5: only the pitch class is kept
+    expect(session.get().selection).toEqual([0, 4, 7])
+
+    noteOff(64, 'pointer:1') // releasing changes nothing
+    expect(session.get().selection).toEqual([0, 4, 7])
+
+    noteOn(52, 'pointer:1') // E again, another octave: removed
+    expect(session.get().selection).toEqual([0, 7])
+  })
+})
+
+describe('key finder search', () => {
+  const names = (chromas: number[], scope: FinderScope) => findKeys(chromas, scope).map((scale) => formatScale(scale))
+
+  it('finds nothing until a note is picked', () => {
+    expect(names([], 'all')).toEqual([])
+  })
+
+  it('lists keys with a picked tonic first', () => {
+    // C E G B F#: G major and E minor both fit and both tonics are picked.
+    expect(names([0, 4, 7, 11, 6], 'keys')).toEqual(['E minor', 'G major'])
+    // C D E: tonics C, D, E picked come before F major and the rest.
+    expect(names([0, 2, 4], 'keys')).toEqual(['C major', 'D minor', 'E minor', 'F major', 'G major', 'A minor'])
+  })
+
+  it('puts a scale that is exactly the picked notes at the top', () => {
+    const cPentatonic = [0, 2, 4, 7, 9]
+    expect(names(cPentatonic, 'all').slice(0, 5)).toEqual([
+      'C major pentatonic',
+      'D egyptian',
+      'E man gong',
+      'G ritusen',
+      'A minor pentatonic',
+    ])
+  })
+
+  it('widens with the scope', () => {
+    const picked = [2, 4, 5, 7, 9, 11, 0] // the white keys
+    expect(names(picked, 'keys')).toEqual(['C major', 'A minor'])
+    expect(names(picked, 'modes')).toHaveLength(7)
+    expect(names(picked, 'modes')).toContain('D dorian')
+    expect(names([0, 1, 2], 'keys')).toEqual([]) // three notes a semitone apart
   })
 })
 
