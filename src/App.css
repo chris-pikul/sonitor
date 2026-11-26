@@ -53,27 +53,3 @@
   padding: var(--space-3);
   overflow: auto;
 }
-
-/* Held notes and chord names: a caption column and a value column. */
-.now-playing {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-}
-
-.now-playing dt {
-  color: var(--gray-4);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: var(--space-4);
-}
-
-.now-playing dd {
-  margin: 0;
-  color: var(--gray-6);
-  font-size: 24px;
-  line-height: var(--space-4);
-  white-space: pre-wrap;
-}

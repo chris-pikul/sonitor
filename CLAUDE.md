@@ -59,7 +59,7 @@ The style is clean techno vector: solid lines and geometric shapes, mostly monoc
 
 ## Architecture
 
-The app shell (`src/App.tsx`) is a header, a scrolling work area for widgets, and the keyboard widget fixed along the bottom. The keyboard is the first widget; `ScalePicker` and `NowPlaying` are minimal stand-ins that exercise the shared state until the real widgets (circle of fifths, key finder, chord list) replace them.
+The app shell (`src/App.tsx`) is a header, a scrolling work area for widgets, and the keyboard widget fixed along the bottom. The keyboard is the first widget and its option row also hosts small always-on readouts (the chord being held, the frequency of the last note). The work area is empty for now; `ScalePicker` in the header is a minimal stand-in for setting the scale until richer widgets (circle of fifths, chord list) arrive.
 
 - Offline support comes from `vite-plugin-pwa` in `vite.config.ts` (generated Workbox service worker, auto-update, manifest defined inline). Everything the app needs must be a bundled or `public/` asset matched by `workbox.globPatterns`; never load fonts, scripts, or data from a CDN.
 - All music theory lives in `src/theory/`, a pure TypeScript library with no React, DOM, or audio imports. Widgets are thin views over it and import from `src/theory/index.ts`. Do not put theory logic in components.

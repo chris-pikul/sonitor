@@ -45,6 +45,23 @@
   text-align: left;
 }
 
+/*
+ * Chord readout. Fixed width for the same reason as the frequency readout;
+ * alternate readings that do not fit are cut off rather than moving the panel.
+ */
+.readout.chord {
+  width: calc(var(--grid) * 24);
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  text-transform: none; /* case matters in chord symbols: Cm7 is not CM7 */
+}
+
+/* Other ways to read the same notes, quieter than the first. */
+.readout-alternates {
+  color: var(--gray-4);
+}
+
 /* The keys. The SVG inside is sized in script to match this box exactly. */
 .keys {
   height: calc(var(--grid) * 20);

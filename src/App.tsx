@@ -1,5 +1,4 @@
 import './App.css'
-import { NowPlaying } from './widgets/NowPlaying.tsx'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
 import { Keyboard } from './widgets/keyboard/Keyboard.tsx'
@@ -20,9 +19,7 @@ export default function App() {
       </header>
       {/* The work area. Popover tools float over it, leaving the keyboard free. */}
       <div className="app-work">
-        <main className="app-main">
-          <NowPlaying />
-        </main>
+        <main className="app-main" />
         <KeyFinder />
       </div>
       <Keyboard />

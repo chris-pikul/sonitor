@@ -1,7 +1,7 @@
 /**
  * The keyboard's option row, arranged like a hardware front panel: captioned
  * sections for sound, volume, octave, key labels, scale display, input, and
- * the frequency readout.
+ * the chord and frequency readouts.
  */
 
 import { audioState } from '../../audio/engine.ts'
@@ -13,7 +13,7 @@ import { panic } from '../../input/player.ts'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { ALL_MIDI_INPUTS, MAX_OCTAVE, MIN_OCTAVE, settings } from '../../state/settings.ts'
-import { formatNote, midiToFrequency, spellInScale } from '../../theory/index.ts'
+import { formatChord, formatNote, identifyChords, midiToFrequency, spellInScale } from '../../theory/index.ts'
 import type { ScaleDisplay } from '../../state/settings.ts'
 
 const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
@@ -34,8 +34,34 @@ const MIDI_TITLES: Record<MidiStatus, string> = {
   unsupported: 'This browser does not support MIDI input',
 }
 
-/** What the frequency readout shows when it is off or no note has been played. */
-const NO_FREQUENCY = '--'
+/** What a readout shows when it has nothing to report. */
+const EMPTY_READOUT = '--'
+
+/**
+ * Names the chord being held, live. The notes are spelled the way the
+ * selected scale spells them, so the name follows suit (Bb in F, not A#).
+ *
+ * A set of notes can often be read as more than one chord (C E G A is C6 or
+ * Am7 over C). The first reading, which is the root position one when there
+ * is one, is shown at full strength and the others follow in gray.
+ */
+function ChordReadout() {
+  const held = useStore(session, (state) => state.held)
+  const scale = useStore(session, (state) => state.scale)
+
+  const [first, ...others] = identifyChords(held.map((midi) => spellInScale(midi, scale))).map((chord) =>
+    formatChord(chord),
+  )
+
+  return (
+    <Group label="Chord">
+      <output className={first ? 'readout chord' : 'readout chord is-off'} aria-live="polite">
+        {first ?? EMPTY_READOUT}
+        {others.length > 0 && <span className="readout-alternates"> {others.join(' ')}</span>}
+      </output>
+    </Group>
+  )
+}
 
 /**
  * The frequency mini-tool: a toggle, and a readout of the last note played
@@ -52,7 +78,7 @@ function FrequencyReadout() {
   const text =
     enabled && lastNote !== undefined
       ? `${formatNote(spellInScale(lastNote, scale))} ${midiToFrequency(lastNote, tuning).toFixed(2)} Hz`
-      : NO_FREQUENCY
+      : EMPTY_READOUT
 
   return (
     <Group label="Frequency">
@@ -190,6 +216,8 @@ export function KeyboardHeader() {
           onChange={(value) => settings.set({ midiInput: value })}
         />
       </Group>
+
+      <ChordReadout />
 
       <FrequencyReadout />
 
