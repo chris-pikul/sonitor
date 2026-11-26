@@ -29,9 +29,14 @@ let pedal = false
 /** Notes that were let go while the pedal was down and are still ringing. */
 const sustained = new Set<number>()
 
-/** Publishes the held notes, lowest first. */
+/** The held notes, lowest first, as published to the session. */
+function heldNotes(): number[] {
+  return [...holders.keys()].sort((a, b) => a - b)
+}
+
+/** Publishes the held notes. */
 function publish(): void {
-  session.set({ held: [...holders.keys()].sort((a, b) => a - b) })
+  session.set({ held: heldNotes() })
 }
 
 /**
@@ -46,7 +51,8 @@ export function noteOn(midi: number, source: string, velocity = settings.get().v
   sustained.delete(midi) // struck again, so it is held rather than ringing on
 
   startNote(midi, midiToFrequency(midi, session.get().tuning), velocity)
-  publish()
+  // One update for both fields, so listeners see them change together.
+  session.set({ held: heldNotes(), lastNote: midi })
   // In selecting mode a press also picks (or unpicks) the note. Doing it here
   // means the pointer, the computer keyboard, and MIDI all work the same way.
   if (session.get().selecting) toggleSelection(midi % OCTAVE)

@@ -25,6 +25,12 @@ export interface Session {
    */
   readonly held: readonly number[]
   /**
+   * MIDI number of the note played most recently, from any input. Unlike
+   * `held` it stays after the note is released. `undefined` until a note has
+   * been played. Written only by input/player.ts.
+   */
+  readonly lastNote: number | undefined
+  /**
    * Whether the keyboard is in selecting mode. While it is, each note played
    * from any input toggles its pitch class in `selection` instead of just
    * sounding and passing. Tools that collect notes (the key finder) turn it on.
@@ -42,6 +48,7 @@ export const session = createStore<Session>({
   chord: undefined,
   tuning: STANDARD_TUNING,
   held: [],
+  lastNote: undefined,
   selecting: false,
   selection: [],
 })

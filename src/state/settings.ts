@@ -42,6 +42,8 @@ export interface Settings {
   readonly scaleDisplay: ScaleDisplay
   /** Whether in-scale keys show their scale degree (1, b3, #4) while a scale is selected. */
   readonly degrees: boolean
+  /** Whether the keyboard shows the frequency of the last note played. */
+  readonly frequency: boolean
   /** Whether MIDI input is switched on. */
   readonly midi: boolean
   /** Id of the MIDI input to listen to, or `ALL_MIDI_INPUTS`. */
@@ -57,6 +59,7 @@ export const settings = createStore<Settings>({
   labels: false,
   scaleDisplay: 'dim',
   degrees: false,
+  frequency: false,
   midi: false,
   midiInput: ALL_MIDI_INPUTS,
 })

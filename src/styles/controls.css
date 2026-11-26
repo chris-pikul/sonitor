@@ -148,11 +148,18 @@
   text-transform: uppercase;
 }
 
-/* A value shown between two buttons. */
+/* A value shown beside or between buttons. */
 .readout {
+  font-size: 12px;
+  letter-spacing: 0.1em;
   min-width: var(--space-3);
   color: var(--gray-6);
   text-align: center;
+}
+
+/* A readout that is switched off, in the same gray as other disabled controls. */
+.readout.is-off {
+  color: var(--gray-3);
 }
 
 /* Short status text beside a control. */

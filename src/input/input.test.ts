@@ -61,6 +61,15 @@ describe('player', () => {
     expect(session.get().held).toEqual([64])
   })
 
+  it('remembers the last note played after it is released', () => {
+    noteOn(60, 'a')
+    noteOn(67, 'a')
+    expect(session.get().lastNote).toBe(67)
+    noteOff(67, 'a')
+    noteOff(60, 'a')
+    expect(session.get().lastNote).toBe(67)
+  })
+
   it('keeps a note sounding until every input lets go', () => {
     noteOn(60, 'pointer:1')
     noteOn(60, 'midi')

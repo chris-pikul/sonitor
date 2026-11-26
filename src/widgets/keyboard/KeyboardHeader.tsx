@@ -1,6 +1,7 @@
 /**
  * The keyboard's option row, arranged like a hardware front panel: captioned
- * sections for sound, volume, octave, key labels, scale display, and input.
+ * sections for sound, volume, octave, key labels, scale display, input, and
+ * the frequency readout.
  */
 
 import { audioState } from '../../audio/engine.ts'
@@ -12,6 +13,7 @@ import { panic } from '../../input/player.ts'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { ALL_MIDI_INPUTS, MAX_OCTAVE, MIN_OCTAVE, settings } from '../../state/settings.ts'
+import { formatNote, midiToFrequency, spellInScale } from '../../theory/index.ts'
 import type { ScaleDisplay } from '../../state/settings.ts'
 
 const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
@@ -30,6 +32,40 @@ const MIDI_TITLES: Record<MidiStatus, string> = {
   on: 'MIDI input is on',
   denied: 'MIDI access was blocked. Allow it in the browser’s site settings.',
   unsupported: 'This browser does not support MIDI input',
+}
+
+/** What the frequency readout shows when it is off or no note has been played. */
+const NO_FREQUENCY = '--'
+
+/**
+ * The frequency mini-tool: a toggle, and a readout of the last note played
+ * with its frequency in the session's tuning (reference pitch and
+ * temperament), such as `A4 440.00 Hz`. It follows the tuning live, so
+ * changing the temperament updates the number for the same note.
+ */
+function FrequencyReadout() {
+  const enabled = useStore(settings, (state) => state.frequency)
+  const lastNote = useStore(session, (state) => state.lastNote)
+  const tuning = useStore(session, (state) => state.tuning)
+  const scale = useStore(session, (state) => state.scale)
+
+  const text =
+    enabled && lastNote !== undefined
+      ? `${formatNote(spellInScale(lastNote, scale))} ${midiToFrequency(lastNote, tuning).toFixed(2)} Hz`
+      : NO_FREQUENCY
+
+  return (
+    <Group label="Frequency">
+      <IconButton
+        icon="frequency"
+        label="Show the frequency of the last note played"
+        pressed={enabled}
+        onClick={() => settings.set({ frequency: !enabled })}
+      />
+      {/* Always present, like every control on the panel; it reads "--" until there is something to show. */}
+      <output className={enabled ? 'readout frequency' : 'readout frequency is-off'}>{text}</output>
+    </Group>
+  )
 }
 
 /**
@@ -154,6 +190,8 @@ export function KeyboardHeader() {
           onChange={(value) => settings.set({ midiInput: value })}
         />
       </Group>
+
+      <FrequencyReadout />
 
       <Group label="Panic" end>
         <IconButton icon="panic" label="Stop all sound" onClick={panic} />

@@ -35,6 +35,16 @@
   text-transform: uppercase;
 }
 
+/*
+ * Frequency readout. Its width is fixed at the longest text it can show
+ * ("C#8 4434.92 Hz", 14 characters of a monospace font plus their letter
+ * spacing), so the groups after it do not move as the number changes.
+ */
+.readout.frequency {
+  width: calc(14ch + 14 * 0.1em);
+  text-align: left;
+}
+
 /* The keys. The SVG inside is sized in script to match this box exactly. */
 .keys {
   height: calc(var(--grid) * 20);
