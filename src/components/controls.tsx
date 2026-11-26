@@ -47,6 +47,29 @@ export function IconButton({ icon, label, onClick, pressed, disabled }: IconButt
   )
 }
 
+interface GroupProps {
+  readonly label: string
+  /** Sends the group to the far end of the row. */
+  readonly end?: boolean
+  readonly children: ReactNode
+}
+
+/**
+ * A labelled section of an option row, laid out like a section of a synth's
+ * front panel: a tiny caption printed above its controls, with a hairline
+ * dividing it from the section before.
+ */
+export function Group({ label, end, children }: GroupProps) {
+  return (
+    <div className={end ? 'group push-end' : 'group'} role="group" aria-label={label}>
+      <span className="group-label" aria-hidden="true">
+        {label}
+      </span>
+      <div className="group-controls">{children}</div>
+    </div>
+  )
+}
+
 interface ToggleProps {
   readonly pressed: boolean
   readonly onChange: (pressed: boolean) => void

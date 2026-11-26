@@ -50,10 +50,10 @@
 }
 
 /*
- * A square button holding one icon. The icon is as big as the button, so it
- * overhangs the space inside the border by the border's width on each side;
- * the negative margin centres it. Nothing is clipped, because every icon has
- * empty space around its artwork.
+ * A square button holding one icon. It has no box: the icon alone is the
+ * button, as on a hardware panel, and its colour carries the state (gray when
+ * off, lighter on hover, the select colour when on). The transparent border
+ * is kept so the button is the same size as every other control.
  */
 .button.icon-button {
   display: inline-flex;
@@ -61,8 +61,30 @@
   justify-content: center;
   width: var(--space-3);
   padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--gray-4);
 }
 
+.button.icon-button:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--gray-6);
+}
+
+.button.icon-button:disabled {
+  border-color: transparent;
+  color: var(--gray-2);
+}
+
+.button.icon-button[aria-pressed='true'] {
+  border-color: transparent;
+  color: var(--intent-select-6);
+}
+
+/*
+ * The icon is as big as the button, so it overhangs the space inside the
+ * border by the border's width on each side; the negative margin centres it.
+ */
 .icon-button .icon {
   margin: calc(-1 * var(--stroke));
 }
@@ -222,4 +244,38 @@
 
 .switch[data-on='true']::-moz-range-thumb {
   background: var(--intent-select-5);
+}
+
+/*
+ * Panel group: a tiny caption above a row of controls, with a hairline on its
+ * left dividing it from the group before. The caption row (8px) plus the
+ * control row (24px) and 8px of padding above and below fill a 48px bar.
+ */
+.group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  padding: 0 var(--space-2);
+  border-left: var(--stroke) solid var(--gray-2);
+}
+
+.group-label {
+  color: var(--gray-4);
+  font-size: 8px;
+  line-height: var(--space-1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.group-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--space-3);
+}
+
+/* Sends a group to the far end of its row. */
+.group.push-end {
+  margin-left: auto;
 }

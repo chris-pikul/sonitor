@@ -1,12 +1,11 @@
 /**
- * The keyboard's option row: instrument, volume, octave, and the switches for
- * note names, scale display, scale degrees, computer keyboard playing, and MIDI
- * input.
+ * The keyboard's option row, arranged like a hardware front panel: captioned
+ * sections for sound, volume, octave, key labels, scale display, and input.
  */
 
 import { audioState } from '../../audio/engine.ts'
 import { INSTRUMENTS } from '../../audio/instruments.ts'
-import { IconButton, Select, Switch } from '../../components/controls.tsx'
+import { Group, IconButton, Select, Switch } from '../../components/controls.tsx'
 import { midiState } from '../../input/midi.ts'
 import type { MidiStatus } from '../../input/midi.ts'
 import { panic } from '../../input/player.ts'
@@ -54,34 +53,35 @@ export function KeyboardHeader() {
     <div className="keyboard-header" role="toolbar" aria-label="Keyboard options">
       <h2 className="keyboard-title">Keyboard</h2>
 
-      <Select
-        label="Instrument"
-        value={instrument}
-        options={INSTRUMENT_OPTIONS}
-        onChange={(value) => settings.set({ instrument: value })}
-      />
-      {/* Only shown when there is something to say. */}
-      {audioStatus !== 'ready' && (
-        <span className={`status ${audioStatus}`} role="status">
-          {audioStatus === 'loading' ? 'Loading' : 'Load failed'}
-        </span>
-      )}
+      <Group label="Sound">
+        <Select
+          label="Instrument"
+          value={instrument}
+          options={INSTRUMENT_OPTIONS}
+          onChange={(value) => settings.set({ instrument: value })}
+        />
+        {/* Only shown when there is something to say. */}
+        {audioStatus !== 'ready' && (
+          <span className={`status ${audioStatus}`} role="status">
+            {audioStatus === 'loading' ? 'Loading' : 'Load failed'}
+          </span>
+        )}
+      </Group>
 
-      <label className="field">
-        <span>Vol</span>
+      <Group label="Volume">
         <input
           type="range"
           className="range"
+          aria-label="Volume"
           min={0}
           max={1}
           step={0.01}
           value={volume}
           onChange={(event) => settings.set({ volume: Number(event.target.value) })}
         />
-      </label>
+      </Group>
 
-      <div className="field" role="group" aria-label="Octave">
-        <span>Oct</span>
+      <Group label="Octave">
         <IconButton
           icon="remove"
           label="Octave down (Z)"
@@ -95,68 +95,70 @@ export function KeyboardHeader() {
           disabled={octave >= MAX_OCTAVE}
           onClick={() => settings.set({ octave: octave + 1 })}
         />
-      </div>
+      </Group>
 
-      <IconButton
-        icon="noteNames"
-        label="Show note names on every key"
-        pressed={labels}
-        onClick={() => settings.set({ labels: !labels })}
-      />
+      <Group label="Labels">
+        <IconButton
+          icon="noteNames"
+          label="Show note names on every key"
+          pressed={labels}
+          onClick={() => settings.set({ labels: !labels })}
+        />
+        {/* Degrees belong to a scale that is being shown, so they come and go with it. */}
+        {scaleActive && scaleDisplay !== 'off' && (
+          <IconButton
+            icon="degrees"
+            label="Show each key's degree of the selected scale (1, b3, #4)"
+            pressed={degrees}
+            onClick={() => settings.set({ degrees: !degrees })}
+          />
+        )}
+      </Group>
 
-      {/* The scale controls only mean something with a scale selected, so they come and go with it. */}
+      {/* The scale switch only means something with a scale selected. */}
       {scaleActive && (
-        <div className="field">
-          <span>Scale</span>
+        <Group label="Scale">
           <Switch
             label="Scale display"
             value={scaleDisplay}
             options={SCALE_DISPLAY_OPTIONS}
             onChange={(value) => settings.set({ scaleDisplay: value })}
           />
-        </div>
+        </Group>
       )}
-      {/* Degrees are part of showing the scale, so "off" takes them away too. */}
-      {scaleActive && scaleDisplay !== 'off' && (
+
+      <Group label="Input">
         <IconButton
-          icon="degrees"
-          label="Show each key's degree of the selected scale (1, b3, #4)"
-          pressed={degrees}
-          onClick={() => settings.set({ degrees: !degrees })}
+          icon="typing"
+          label="Play notes from the computer keyboard (A to ' for notes, Z/X octave, C/V velocity)"
+          pressed={computerKeys}
+          onClick={() => settings.set({ computerKeys: !computerKeys })}
         />
-      )}
-
-      <IconButton
-        icon="typing"
-        label="Play notes from the computer keyboard (A to ' for notes, Z/X octave, C/V velocity)"
-        pressed={computerKeys}
-        onClick={() => settings.set({ computerKeys: !computerKeys })}
-      />
-
-      <IconButton
-        icon="midi"
-        label={MIDI_TITLES[midiStatus]}
-        pressed={midi && midiStatus === 'on'}
-        disabled={midiStatus === 'unsupported' || midiStatus === 'pending'}
-        onClick={() => settings.set({ midi: !midi })}
-      />
-      {midiStatus === 'on' && (
-        <Select
-          label="MIDI device"
-          value={boundInput}
-          options={midiOptions}
-          onChange={(value) => settings.set({ midiInput: value })}
+        <IconButton
+          icon="midi"
+          label={MIDI_TITLES[midiStatus]}
+          pressed={midi && midiStatus === 'on'}
+          disabled={midiStatus === 'unsupported' || midiStatus === 'pending'}
+          onClick={() => settings.set({ midi: !midi })}
         />
-      )}
-      {midiStatus === 'denied' && (
-        <span className="status error" role="status">
-          Blocked
-        </span>
-      )}
+        {midiStatus === 'on' && (
+          <Select
+            label="MIDI device"
+            value={boundInput}
+            options={midiOptions}
+            onChange={(value) => settings.set({ midiInput: value })}
+          />
+        )}
+        {midiStatus === 'denied' && (
+          <span className="status error" role="status">
+            Blocked
+          </span>
+        )}
+      </Group>
 
-      <button type="button" className="button push-end" title="Stop all sound" onClick={panic}>
-        Panic
-      </button>
+      <Group label="Panic" end>
+        <IconButton icon="stop" label="Stop all sound" onClick={panic} />
+      </Group>
     </div>
   )
 }

@@ -9,13 +9,15 @@
   background: var(--gray-0);
 }
 
-/* Option row. It scrolls sideways rather than wrapping on narrow screens. */
+/*
+ * Option row: a title, then panel groups (see controls.css) that divide
+ * themselves with hairlines. It scrolls sideways rather than wrapping on
+ * narrow screens.
+ */
 .keyboard-header {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  height: var(--space-5);
-  padding: 0 var(--space-2);
+  height: var(--space-6);
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
@@ -26,15 +28,11 @@
 }
 
 .keyboard-title {
+  padding: 0 var(--space-2);
   color: var(--gray-4);
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-}
-
-/* Pushes itself and everything after it to the right end of the row. */
-.keyboard-header .push-end {
-  margin-left: auto;
 }
 
 /* The keys. The SVG inside is sized in script to match this box exactly. */
