@@ -16,9 +16,10 @@ export const MAX_OCTAVE = 8
  * How strongly the keyboard shows the selected scale:
  * - `off`: not at all.
  * - `dim`: keys outside the scale are dimmed.
- * - `outline`: keys inside the scale get a coloured outline and nothing is dimmed.
+ * - `fill`: keys inside the scale are filled with colour and keys outside it
+ *   drop back to the page background.
  */
-export type ScaleDisplay = 'off' | 'dim' | 'outline'
+export type ScaleDisplay = 'off' | 'dim' | 'fill'
 
 export interface Settings {
   /** Id of the selected instrument (see audio/instruments.ts). */

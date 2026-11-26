@@ -6,7 +6,7 @@
 
 import { audioState } from '../../audio/engine.ts'
 import { INSTRUMENTS } from '../../audio/instruments.ts'
-import { Segmented, Select, Toggle } from '../../components/controls.tsx'
+import { Select, Switch, Toggle } from '../../components/controls.tsx'
 import { midiState } from '../../input/midi.ts'
 import type { MidiStatus } from '../../input/midi.ts'
 import { panic } from '../../input/player.ts'
@@ -17,11 +17,11 @@ import type { ScaleDisplay } from '../../state/settings.ts'
 
 const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
 
-/** Positions of the scale display switch, weakest to strongest. */
-const SCALE_DISPLAY_OPTIONS: readonly { value: ScaleDisplay; label: string; title: string }[] = [
-  { value: 'off', label: 'Off', title: 'Do not show the scale on the keys' },
-  { value: 'dim', label: 'Low', title: 'Dim the keys outside the scale' },
-  { value: 'outline', label: 'High', title: 'Outline the keys inside the scale' },
+/** Positions of the scale display switch, left to right. The labels appear in its tooltip. */
+const SCALE_DISPLAY_OPTIONS: readonly { value: ScaleDisplay; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'dim', label: 'Low (dim keys outside the scale)' },
+  { value: 'fill', label: 'High (colour keys inside the scale)' },
 ]
 
 /** Tooltip for the MIDI button in each state. */
@@ -111,7 +111,7 @@ export function KeyboardHeader() {
       {scaleActive && (
         <div className="field">
           <span>Scale</span>
-          <Segmented
+          <Switch
             label="Scale display"
             value={scaleDisplay}
             options={SCALE_DISPLAY_OPTIONS}

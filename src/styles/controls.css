@@ -32,30 +32,10 @@
   cursor: default;
 }
 
-/* A toggle that is on, or the chosen position of a segmented switch. Colour here is intent: it marks the active state. */
-.button[aria-pressed='true'],
-.button[aria-checked='true'] {
+/* A toggle that is on. Colour here is intent: it marks the active state. */
+.button[aria-pressed='true'] {
   border-color: var(--intent-select-5);
   color: var(--intent-select-6);
-}
-
-/*
- * Segmented switch: buttons joined edge to edge. Each overlaps the one before
- * by the border width so shared edges are a single line, and the chosen
- * button is raised so its coloured border is not covered by its neighbour.
- */
-.segmented {
-  display: inline-flex;
-}
-
-.segmented .button + .button {
-  margin-left: calc(-1 * var(--stroke));
-}
-
-.segmented .button[aria-checked='true'],
-.segmented .button:hover {
-  position: relative;
-  z-index: 1;
 }
 
 /* A button holding a single character. */
@@ -160,4 +140,63 @@
   border: 0;
   border-radius: 0;
   background: var(--gray-6);
+}
+
+/*
+ * Slide switch: a bordered slot with a solid block that sits in one of a few
+ * positions. Built on a range input, so like the slider it needs separate
+ * rules for WebKit/Blink and Firefox. The slot is one block wide per position
+ * (the component sets --positions).
+ */
+.switch {
+  --block: var(--space-2);
+  /* The block fills the slot's height inside the border. */
+  --block-height: calc(var(--space-3) - 2 * var(--stroke));
+
+  appearance: none;
+  box-sizing: border-box;
+  width: calc(var(--block) * var(--positions) + 2 * var(--stroke));
+  height: var(--space-3);
+  margin: 0;
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-0);
+  cursor: pointer;
+}
+
+.switch:hover {
+  border-color: var(--gray-5);
+}
+
+.switch::-webkit-slider-runnable-track {
+  height: var(--block-height);
+}
+
+.switch::-moz-range-track {
+  height: var(--block-height);
+}
+
+/* The block is gray in the first ("off") position and coloured in any other. */
+.switch::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--block);
+  height: var(--block-height);
+  border: 0;
+  border-radius: 0;
+  background: var(--gray-4);
+}
+
+.switch::-moz-range-thumb {
+  width: var(--block);
+  height: var(--block-height);
+  border: 0;
+  border-radius: 0;
+  background: var(--gray-4);
+}
+
+.switch[data-on='true']::-webkit-slider-thumb {
+  background: var(--intent-select-5);
+}
+
+.switch[data-on='true']::-moz-range-thumb {
+  background: var(--intent-select-5);
 }

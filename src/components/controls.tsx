@@ -3,7 +3,7 @@
  * styles/controls.css.
  */
 
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 interface ToggleProps {
   readonly pressed: boolean
@@ -29,31 +29,43 @@ export function Toggle({ pressed, onChange, title, disabled, children }: ToggleP
   )
 }
 
-interface SegmentedProps<T extends string> {
+interface SwitchProps<T extends string> {
   readonly label: string
   readonly value: T
-  readonly options: readonly { readonly value: T; readonly label: string; readonly title?: string }[]
+  /** The positions from left to right. The first is treated as "off". */
+  readonly options: readonly { readonly value: T; readonly label: string }[]
   readonly onChange: (value: T) => void
 }
 
-/** A row of joined buttons of which exactly one is on: a switch with more than two positions. */
-export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+/**
+ * A slide switch with a position for each option, drawn like the switches on
+ * old synths and audio gear: a slot with a block that sits in one of a few
+ * places. The positions are not labelled on screen; their names are in the
+ * tooltip and read out by screen readers.
+ *
+ * It is a native range input underneath, which already has the behaviour
+ * wanted: click a position, drag the block, or use the arrow keys.
+ */
+export function Switch<T extends string>({ label, value, options, onChange }: SwitchProps<T>) {
+  const index = Math.max(0, options.findIndex((option) => option.value === value))
+  const current = options[index].label
   return (
-    <span className="segmented" role="radiogroup" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className="button"
-          role="radio"
-          aria-checked={option.value === value}
-          title={option.title}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </span>
+    <input
+      type="range"
+      className="switch"
+      min={0}
+      max={options.length - 1}
+      step={1}
+      value={index}
+      aria-label={label}
+      aria-valuetext={current}
+      title={`${label}: ${current}`}
+      // The stylesheet sizes the slot from the number of positions and
+      // colours the block when the switch is away from "off".
+      style={{ '--positions': options.length } as CSSProperties}
+      data-on={index > 0}
+      onChange={(event) => onChange(options[Number(event.target.value)].value)}
+    />
   )
 }
 

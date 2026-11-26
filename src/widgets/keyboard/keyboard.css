@@ -91,6 +91,26 @@
 }
 
 /*
+ * The stronger scale display. Keys in the scale are filled with the
+ * "positive" colour, since they are the ones that are right to play: a light
+ * step for white keys and a dark step for black keys, so the two kinds still
+ * read as different. Keys outside the scale take the page background and keep
+ * only a gray border, so the keyboard's shape is still there.
+ */
+.key.white.is-lit .key-body {
+  fill: var(--intent-positive-6);
+}
+
+.key.black.is-lit .key-body {
+  fill: var(--intent-positive-3);
+}
+
+.key.is-unlit .key-body {
+  fill: var(--gray-0);
+  stroke: var(--gray-3);
+}
+
+/*
  * Picked in selecting mode, in every octave. The same hue as a held key but a
  * step darker, so a press still shows on a picked key.
  */
@@ -111,30 +131,8 @@
   fill: var(--intent-select-4);
 }
 
-/*
- * In the scale, in outline mode: a frame in the "positive" colour, since it
- * marks the keys that are right to play. Nothing is dimmed in this mode.
- */
-.key-outline {
-  fill: none;
-  stroke-width: var(--stroke-bold);
-}
-
-/*
- * Each key colour takes the step of the hue that stands out against it: a
- * dark green on the light keys, a light green on the dark ones.
- */
-.key.white .key-outline {
-  stroke: var(--intent-positive-3);
-}
-
-.key.black .key-outline {
-  stroke: var(--intent-positive-6);
-}
-
 /* Everything drawn on top of a key lets the pointer through to the key. */
 .key text,
-.key-outline,
 .key-marker {
   pointer-events: none;
 }
@@ -173,6 +171,15 @@
 
 .key.white.is-out .key-hint {
   fill: var(--gray-1);
+}
+
+/*
+ * Text on a blanked key has to be light to show on the dark fill. This sits
+ * after the label and hint rules above because it must override them.
+ */
+.key.is-unlit .key-label,
+.key.is-unlit .key-hint {
+  fill: var(--gray-3);
 }
 
 /* Scale tonic: a solid square in the key's text colour. */
