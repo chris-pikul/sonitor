@@ -34,6 +34,25 @@ export const PYTHAGOREAN: Temperament = [
   1, 256 / 243, 9 / 8, 32 / 27, 81 / 64, 4 / 3, 729 / 512, 3 / 2, 128 / 81, 27 / 16, 16 / 9, 243 / 128,
 ]
 
+/** A temperament with a name to show and an id to store. */
+export interface NamedTemperament {
+  readonly id: string
+  readonly name: string
+  readonly ratios: Temperament
+}
+
+/** Every temperament on offer, in menu order. The first is the default. */
+export const TEMPERAMENTS: readonly NamedTemperament[] = [
+  { id: 'equal', name: 'Equal', ratios: EQUAL_TEMPERAMENT },
+  { id: 'just', name: 'Just', ratios: JUST_INTONATION },
+  { id: 'pythagorean', name: 'Pythagorean', ratios: PYTHAGOREAN },
+]
+
+/** The temperament with the given id, or the default when the id is unknown. */
+export function findTemperament(id: string): NamedTemperament {
+  return TEMPERAMENTS.find((temperament) => temperament.id === id) ?? TEMPERAMENTS[0]
+}
+
 export interface Tuning {
   /** Frequency of A4 in Hz. A4 keeps this pitch in every temperament and key. */
   readonly a4: number

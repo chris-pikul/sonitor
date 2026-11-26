@@ -6,9 +6,11 @@ import './styles/base.css'
 import './styles/controls.css'
 import App from './App.tsx'
 import { startAudio } from './audio/engine.ts'
+import { startTuning } from './state/tuning.ts'
 
 // Begin loading the selected instrument straight away, before React renders.
 startAudio()
+startTuning()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

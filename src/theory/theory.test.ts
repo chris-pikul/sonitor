@@ -26,6 +26,7 @@ import {
   findChordType,
   findScaleType,
   findScales,
+  findTemperament,
   formatChord,
   formatDegree,
   formatInterval,
@@ -522,6 +523,11 @@ describe('frequency', () => {
     const pythagorean = { a4: 440, temperament: PYTHAGOREAN, tonic: 9 }
     expect(noteToFrequency(toNote('E5'), pythagorean)).toBeCloseTo(660)
     expect(noteToFrequency(toNote('D4'), pythagorean)).toBeCloseTo(440 / 1.5)
+  })
+
+  it('names its temperaments', () => {
+    expect(findTemperament('just').ratios).toBe(JUST_INTONATION)
+    expect(findTemperament('nope').id).toBe('equal')
   })
 
   it('works in cents', () => {

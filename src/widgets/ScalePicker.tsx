@@ -4,7 +4,7 @@
  * richer ones (the circle of fifths, the key finder) will set the same field.
  */
 
-import { Select } from '../components/controls.tsx'
+import { Group, Select } from '../components/controls.tsx'
 import { useStore } from '../lib/store.ts'
 import { session } from '../state/session.ts'
 import { OCTAVE, SCALE_TYPES, findScaleType, formatNote, spellScale, toChroma } from '../theory/index.ts'
@@ -35,8 +35,7 @@ export function ScalePicker() {
   }
 
   return (
-    <div className="field" role="group" aria-label="Scale">
-      <span>Scale</span>
+    <Group label="Scale">
       <Select
         label="Tonic"
         value={String(tonic)}
@@ -45,6 +44,6 @@ export function ScalePicker() {
         onChange={(value) => choose(Number(value), scale?.type.name ?? NONE)}
       />
       <Select label="Scale type" value={scale?.type.name ?? NONE} options={TYPE_OPTIONS} onChange={(value) => choose(tonic, value)} />
-    </div>
+    </Group>
   )
 }

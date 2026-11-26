@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react'
-import { IconButton, Select, Toggle } from '../../components/controls.tsx'
+import { Group, IconButton, Select, Toggle } from '../../components/controls.tsx'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { chromaToNote, formatNote, formatScale } from '../../theory/index.ts'
@@ -22,13 +22,15 @@ const SCOPE_OPTIONS = Object.entries(SCOPES).map(([value, { label }]) => ({ valu
 export function KeyFinderButton() {
   const open = useStore(session, (state) => state.selecting)
   return (
-    <Toggle
-      pressed={open}
-      onChange={(value) => session.set({ selecting: value })}
-      title="Find the key from notes picked on the keyboard"
-    >
-      Find key
-    </Toggle>
+    <Group label="Tools">
+      <Toggle
+        pressed={open}
+        onChange={(value) => session.set({ selecting: value })}
+        title="Find the key from notes picked on the keyboard"
+      >
+        Find key
+      </Toggle>
+    </Group>
   )
 }
 

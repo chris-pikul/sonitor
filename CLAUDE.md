@@ -59,7 +59,7 @@ The style is clean techno vector: solid lines and geometric shapes, mostly monoc
 
 ## Architecture
 
-The app shell (`src/App.tsx`) is a header, a scrolling work area for widgets, and the keyboard widget fixed along the bottom. The keyboard is the first widget and its option row also hosts small always-on readouts (the chord being held, the frequency of the last note). The work area is empty for now; `ScalePicker` in the header is a minimal stand-in for setting the scale until richer widgets (circle of fifths, chord list) arrive.
+The app shell (`src/App.tsx`) is a header, a scrolling work area for widgets, and the keyboard widget fixed along the bottom. The keyboard is the first widget and its option row also hosts small always-on readouts (the chord being held, the frequency of the last note). The work area is empty for now. The app header is a panel bar of `Group`s for app-wide context: `ScalePicker` (a minimal stand-in until richer widgets such as a circle of fifths arrive), `TemperamentPicker`, and the key finder button.
 
 - Offline support comes from `vite-plugin-pwa` in `vite.config.ts` (generated Workbox service worker, auto-update, manifest defined inline). Everything the app needs must be a bundled or `public/` asset matched by `workbox.globPatterns`; never load fonts, scripts, or data from a CDN.
 - All music theory lives in `src/theory/`, a pure TypeScript library with no React, DOM, or audio imports. Widgets are thin views over it and import from `src/theory/index.ts`. Do not put theory logic in components.
@@ -99,5 +99,5 @@ The header comment of `index.ts` lists the modules in dependency order (note, in
 - **Roman numerals are relative to the major scale** regardless of mode: the third degree of C minor is `bIII`. A `RomanChord` is an interval above the tonic plus a chord type.
 - **Naming:** `parseX(text)` returns `undefined` on bad input (use for user input), `toX(text)` throws (use for literals and tests), `formatX` writes text, `findX` is a lookup that may be empty. Both parser flavours come from one implementation via `strict` in `util.ts`.
 - **Text output defaults to ASCII accidentals** (`#`, `b`) because the UI font has no ♯/♭ glyphs; pass `'unicode'` to the `format*` functions to opt in.
-- **Tuning is never hardcoded.** Frequency functions take a `Tuning` (A4 reference, temperament ratio table, tonic chroma). A4 keeps the reference pitch in every temperament.
+- **Tuning is never hardcoded.** In the app, `session.tuning` is derived by `src/state/tuning.ts` from the saved temperament setting and the selected scale's tonic (C with no scale); do not set it directly. Frequency functions take a `Tuning` (A4 reference, temperament ratio table, tonic chroma). A4 keeps the reference pitch in every temperament.
 - Tests are in `theory.test.ts`, written as text comparisons (`'C# E G B'`) so failures read as music. Keep comments in this library at the current level: a block comment explaining the idea at the top of each file and section, and inline comments where the arithmetic is not self-evident.

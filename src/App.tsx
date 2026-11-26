@@ -1,5 +1,6 @@
 import './App.css'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
+import { TemperamentPicker } from './widgets/TemperamentPicker.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
 import { Keyboard } from './widgets/keyboard/Keyboard.tsx'
 
@@ -14,6 +15,7 @@ export default function App() {
         <h1 className="app-title">Sonitor</h1>
         <div className="app-tools">
           <ScalePicker />
+          <TemperamentPicker />
           <KeyFinderButton />
         </div>
       </header>
