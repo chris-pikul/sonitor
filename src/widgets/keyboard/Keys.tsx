@@ -38,6 +38,12 @@ const MARKER_CENTRE = 40
 /** Baseline of the scale degree, which takes the marker's place: text of this size is centred on the same line. */
 const DEGREE_BASELINE = MARKER_CENTRE - 4
 
+/**
+ * How far the in-scale outline sits inside the key's edge: clear of the 1px
+ * gap between keys, plus half its own 2px stroke (a stroke straddles its path).
+ */
+const OUTLINE_INSET = 2
+
 /** Width and height of the scale and chord markers. */
 const MARKER_SIZE = 8
 
@@ -80,6 +86,7 @@ export function Keys() {
   const octave = useStore(settings, (state) => state.octave)
   const labels = useStore(settings, (state) => state.labels)
   const showDegrees = useStore(settings, (state) => state.degrees)
+  const scaleDisplay = useStore(settings, (state) => state.scaleDisplay)
   const computerKeys = useStore(settings, (state) => state.computerKeys)
   const held = useStore(session, (state) => state.held)
   const scale = useStore(session, (state) => state.scale)
@@ -91,8 +98,12 @@ export function Keys() {
 
   // While notes are being picked, the scale's dimming, tonic marker, and
   // degrees are suspended: the user is trying to work out the scale, and an
-  // old one on the keys would only mislead. Note names still follow `scale`.
-  const shownScale = selecting ? undefined : scale
+  // old one on the keys would only mislead. The scale display setting can
+  // also switch all of it off. Note names still follow `scale` either way.
+  const shownScale = selecting || scaleDisplay === 'off' ? undefined : scale
+  // The setting picks one of two ways to show the scale: mark what is in it,
+  // or dim what is not.
+  const outlineScale = scaleDisplay === 'outline'
 
   // Pitch class masks for everything the session wants pointed out. With no
   // scale shown every note counts as in the scale, so nothing is dimmed.
@@ -157,7 +168,8 @@ export function Keys() {
     const classes = ['key', black ? 'black' : 'white']
     if (pressed.has(midi)) classes.push('is-pressed')
     if (inMask(selectedMask, midi)) classes.push('is-selected')
-    if (scaleMask !== undefined && !inMask(scaleMask, midi)) classes.push('is-out')
+    const inScale = scaleMask !== undefined && inMask(scaleMask, midi)
+    if (scaleMask !== undefined && !inScale && !outlineScale) classes.push('is-out')
 
     // C keys always carry their octave as a landmark; other names are optional.
     const note = spellInScale(midi, scale)
@@ -170,6 +182,16 @@ export function Keys() {
     return (
       <g key={midi} className={classes.join(' ')}>
         <rect className="key-body" data-midi={midi} x={x} y={0} width={width} height={height} />
+        {/* In outline mode a coloured frame just inside the key marks it as in the scale. */}
+        {inScale && outlineScale && (
+          <rect
+            className="key-outline"
+            x={x + OUTLINE_INSET}
+            y={OUTLINE_INSET}
+            width={width - 2 * OUTLINE_INSET}
+            height={height - 2 * OUTLINE_INSET}
+          />
+        )}
         {/* A square marks the tonic of the scale, unless degrees are shown: then it reads "1". */}
         {chroma === tonic && !showDegrees && (
           <rect

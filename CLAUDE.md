@@ -83,7 +83,7 @@ The flow is one direction: input source → `player` → audio engine + `session
 ### Keyboard widget (`src/widgets/keyboard/`)
 
 - `layout.ts` is pure geometry: it fits as many whole octaves (C to C, at most C1 to C8) as the width allows at a minimum key width, centred on the `octave` setting. `Keys.tsx` draws them as SVG at 1:1 pixels and handles pointers (multi-touch and glissando).
-- Key appearance is driven by classes on each key group: `is-pressed` (in `session.held`), `is-selected` (picked in selecting mode), `is-out` (not in `session.scale`, drawn in middle grays to look disabled but still playable), plus `.key-marker` shapes for the scale tonic and chord tones, and `.key-degree` text (scale degrees such as `b3`, from `formatDegree`) when the Degrees toggle is on. Colours are in `keyboard.css`.
+- Key appearance is driven by classes on each key group: `is-pressed` (in `session.held`), `is-selected` (picked in selecting mode), `is-out` (not in `session.scale`, drawn in middle grays to look disabled but still playable), or, when the `scaleDisplay` setting is `outline`, a `.key-outline` frame on in-scale keys with no dimming (`off` hides the scale entirely), plus `.key-marker` shapes for the scale tonic and chord tones, and `.key-degree` text (scale degrees such as `b3`, from `formatDegree`) when the Degrees toggle is on. Colours are in `keyboard.css`.
 - Shared option-row controls (buttons, toggles, drop-downs, sliders) are styled in `src/styles/controls.css`; reuse them in other widgets' headers.
 
 ### Theory library (`src/theory/`)

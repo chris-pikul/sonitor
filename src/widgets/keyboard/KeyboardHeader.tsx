@@ -1,19 +1,28 @@
 /**
  * The keyboard's option row: instrument, volume, octave, and the switches for
- * note names, scale degrees, computer keyboard playing, and MIDI input.
+ * note names, scale display, scale degrees, computer keyboard playing, and MIDI
+ * input.
  */
 
 import { audioState } from '../../audio/engine.ts'
 import { INSTRUMENTS } from '../../audio/instruments.ts'
-import { Select, Toggle } from '../../components/controls.tsx'
+import { Segmented, Select, Toggle } from '../../components/controls.tsx'
 import { midiState } from '../../input/midi.ts'
 import type { MidiStatus } from '../../input/midi.ts'
 import { panic } from '../../input/player.ts'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { ALL_MIDI_INPUTS, MAX_OCTAVE, MIN_OCTAVE, settings } from '../../state/settings.ts'
+import type { ScaleDisplay } from '../../state/settings.ts'
 
 const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
+
+/** Positions of the scale display switch, weakest to strongest. */
+const SCALE_DISPLAY_OPTIONS: readonly { value: ScaleDisplay; label: string; title: string }[] = [
+  { value: 'off', label: 'Off', title: 'Do not show the scale on the keys' },
+  { value: 'dim', label: 'Low', title: 'Dim the keys outside the scale' },
+  { value: 'outline', label: 'High', title: 'Outline the keys inside the scale' },
+]
 
 /** Tooltip for the MIDI button in each state. */
 const MIDI_TITLES: Record<MidiStatus, string> = {
@@ -25,7 +34,10 @@ const MIDI_TITLES: Record<MidiStatus, string> = {
 }
 
 export function KeyboardHeader() {
-  const { instrument, volume, octave, labels, degrees, computerKeys, midi, midiInput } = useStore(settings, (state) => state)
+  const { instrument, volume, octave, labels, scaleDisplay, degrees, computerKeys, midi, midiInput } = useStore(
+    settings,
+    (state) => state,
+  )
   const scaleActive = useStore(session, (state) => state.scale !== undefined)
   const audioStatus = useStore(audioState, (state) => state.status)
   const midiStatus = useStore(midiState, (state) => state.status)
@@ -95,8 +107,20 @@ export function KeyboardHeader() {
         Names
       </Toggle>
 
-      {/* Degrees only mean something relative to a scale, so the switch comes and goes with it. */}
+      {/* The scale controls only mean something with a scale selected, so they come and go with it. */}
       {scaleActive && (
+        <div className="field">
+          <span>Scale</span>
+          <Segmented
+            label="Scale display"
+            value={scaleDisplay}
+            options={SCALE_DISPLAY_OPTIONS}
+            onChange={(value) => settings.set({ scaleDisplay: value })}
+          />
+        </div>
+      )}
+      {/* Degrees are part of showing the scale, so "off" takes them away too. */}
+      {scaleActive && scaleDisplay !== 'off' && (
         <Toggle
           pressed={degrees}
           onChange={(value) => settings.set({ degrees: value })}

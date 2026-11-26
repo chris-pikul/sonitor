@@ -12,6 +12,14 @@ export const ALL_MIDI_INPUTS = 'all'
 export const MIN_OCTAVE = 0
 export const MAX_OCTAVE = 8
 
+/**
+ * How strongly the keyboard shows the selected scale:
+ * - `off`: not at all.
+ * - `dim`: keys outside the scale are dimmed.
+ * - `outline`: keys inside the scale get a coloured outline and nothing is dimmed.
+ */
+export type ScaleDisplay = 'off' | 'dim' | 'outline'
+
 export interface Settings {
   /** Id of the selected instrument (see audio/instruments.ts). */
   readonly instrument: string
@@ -29,6 +37,8 @@ export interface Settings {
   readonly computerKeys: boolean
   /** Whether every key shows its note name (C keys always do). */
   readonly labels: boolean
+  /** How the keyboard shows the selected scale. */
+  readonly scaleDisplay: ScaleDisplay
   /** Whether in-scale keys show their scale degree (1, b3, #4) while a scale is selected. */
   readonly degrees: boolean
   /** Whether MIDI input is switched on. */
@@ -44,6 +54,7 @@ export const settings = createStore<Settings>({
   velocity: 0.8,
   computerKeys: true,
   labels: false,
+  scaleDisplay: 'dim',
   degrees: false,
   midi: false,
   midiInput: ALL_MIDI_INPUTS,

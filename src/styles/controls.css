@@ -32,10 +32,30 @@
   cursor: default;
 }
 
-/* A toggle that is on. Colour here is intent: it marks the active state. */
-.button[aria-pressed='true'] {
+/* A toggle that is on, or the chosen position of a segmented switch. Colour here is intent: it marks the active state. */
+.button[aria-pressed='true'],
+.button[aria-checked='true'] {
   border-color: var(--intent-select-5);
   color: var(--intent-select-6);
+}
+
+/*
+ * Segmented switch: buttons joined edge to edge. Each overlaps the one before
+ * by the border width so shared edges are a single line, and the chosen
+ * button is raised so its coloured border is not covered by its neighbour.
+ */
+.segmented {
+  display: inline-flex;
+}
+
+.segmented .button + .button {
+  margin-left: calc(-1 * var(--stroke));
+}
+
+.segmented .button[aria-checked='true'],
+.segmented .button:hover {
+  position: relative;
+  z-index: 1;
 }
 
 /* A button holding a single character. */

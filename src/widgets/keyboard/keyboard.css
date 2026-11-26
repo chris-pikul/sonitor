@@ -111,8 +111,30 @@
   fill: var(--intent-select-4);
 }
 
+/*
+ * In the scale, in outline mode: a frame in the "positive" colour, since it
+ * marks the keys that are right to play. Nothing is dimmed in this mode.
+ */
+.key-outline {
+  fill: none;
+  stroke-width: var(--stroke-bold);
+}
+
+/*
+ * Each key colour takes the step of the hue that stands out against it: a
+ * dark green on the light keys, a light green on the dark ones.
+ */
+.key.white .key-outline {
+  stroke: var(--intent-positive-3);
+}
+
+.key.black .key-outline {
+  stroke: var(--intent-positive-6);
+}
+
 /* Everything drawn on top of a key lets the pointer through to the key. */
 .key text,
+.key-outline,
 .key-marker {
   pointer-events: none;
 }

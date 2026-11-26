@@ -29,6 +29,34 @@ export function Toggle({ pressed, onChange, title, disabled, children }: ToggleP
   )
 }
 
+interface SegmentedProps<T extends string> {
+  readonly label: string
+  readonly value: T
+  readonly options: readonly { readonly value: T; readonly label: string; readonly title?: string }[]
+  readonly onChange: (value: T) => void
+}
+
+/** A row of joined buttons of which exactly one is on: a switch with more than two positions. */
+export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+  return (
+    <span className="segmented" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className="button"
+          role="radio"
+          aria-checked={option.value === value}
+          title={option.title}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </span>
+  )
+}
+
 interface SelectProps {
   readonly label: string
   readonly value: string
