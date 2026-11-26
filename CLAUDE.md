@@ -39,7 +39,7 @@ Out of scope: this is not a DAW, and it does not handle lyrics. Song projects (s
 Vite, TypeScript, React, and raw CSS. Nothing else is assumed.
 
 - No backend and no APIs. Everything computes client-side.
-- Raw CSS only: no Tailwind, CSS-in-JS, Sass, or component/UI libraries.
+- Raw CSS only: no Tailwind, CSS-in-JS, Sass, or component/UI libraries. The one UI dependency is `@floating-ui/react`, used only inside `src/components/floating.tsx`.
 - Must work offline (installable PWA with all assets precached) and must be fast. Treat each new runtime dependency as a cost to justify.
 
 ## Visual design rules
@@ -85,6 +85,7 @@ The flow is one direction: input source → `player` → audio engine + `session
 
 - `layout.ts` is pure geometry: it fits as many whole octaves (C to C, at most C1 to C8) as the width allows at a minimum key width, centred on the `octave` setting. `Keys.tsx` draws them as SVG at 1:1 pixels and handles pointers (multi-touch and glissando).
 - Key appearance is driven by classes on each key group: `is-pressed` (in `session.held`), `is-selected` (picked in selecting mode), `is-out` (not in `session.scale`, drawn in middle grays to look disabled but still playable), or, when the `scaleDisplay` setting is `fill`, `is-lit` (in scale, filled with the positive colour) and `is-unlit` (out of scale, page background with a gray border) instead; `off` hides the scale entirely, plus `.key-marker` shapes for the scale tonic and chord tones, and `.key-degree` text (scale degrees such as `b3`, from `formatDegree`) when the Degrees toggle is on. Colours are in `keyboard.css`.
+- Floating elements come from `src/components/floating.tsx` (styled in `src/styles/floating.css`): `Tooltip` for descriptions (never the native `title` attribute; the whole app is wrapped in one `TooltipGroup` so neighbouring tooltips open instantly), `Popover` for panels anchored to a button, and `Dialog` for modals. They render in a portal, so option rows that scroll do not clip them. `IconButton`, `Toggle` (via `description`), `Switch`, and `Select` already show their label as a tooltip.
 - Shared option-row controls (buttons, borderless icon buttons, drop-downs, sliders, the slide `Switch`, and `Group`) live in `src/components/controls.tsx` and `src/styles/controls.css`; reuse them in other widgets' headers. Option rows follow a hardware front panel: wrap related controls in a `Group`, which prints a tiny caption above them and draws a hairline divider, rather than putting captions inline. Controls that cannot be used yet are shown disabled, never hidden, so the panel's layout does not shift.
 
 ### Theory library (`src/theory/`)

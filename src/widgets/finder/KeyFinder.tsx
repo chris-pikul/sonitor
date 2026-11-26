@@ -26,7 +26,7 @@ export function KeyFinderButton() {
       <Toggle
         pressed={open}
         onChange={(value) => session.set({ selecting: value })}
-        title="Find the key from notes picked on the keyboard"
+        description="Find the key from notes picked on the keyboard"
       >
         Find key
       </Toggle>

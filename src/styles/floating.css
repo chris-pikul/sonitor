@@ -1,0 +1,82 @@
+/*
+ * Tooltips, popovers, and dialogs (see components/floating.tsx). All of them
+ * are solid panels with a 1px border, like everything else: no shadows, no
+ * rounded corners, no animation.
+ */
+
+/* Wraps whatever a tooltip describes, without changing its layout. */
+.tooltip-anchor {
+  display: inline-flex;
+}
+
+/* Disabled controls get no pointer events, so let the pointer reach the anchor and show the tooltip. */
+.tooltip-anchor :disabled {
+  pointer-events: none;
+}
+
+/* Floating elements sit above everything in the app. */
+.tooltip,
+.popover {
+  z-index: 10;
+}
+
+/* Inverted, like the roman numeral label: dark text on a light block, so it reads as overlay. */
+.tooltip {
+  max-width: calc(var(--grid) * 36);
+  padding: var(--space-1);
+  background: var(--gray-5);
+  color: var(--gray-0);
+  font-size: 12px;
+  line-height: var(--space-2);
+  pointer-events: none;
+}
+
+.popover {
+  padding: var(--space-2);
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-1);
+}
+
+/*
+ * Dialog. The overlay dims the page with a flat translucent wash of the page
+ * colour (a solid tint, not a gradient) and centres the dialog in it.
+ */
+.dialog-overlay {
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  background: oklch(from var(--gray-0) l c h / 0.8);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(var(--grid) * 60), 100%);
+  max-height: 100%;
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-1);
+}
+
+.dialog-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--space-5);
+  padding: 0 var(--space-2);
+  border-bottom: var(--stroke) solid var(--gray-2);
+}
+
+.dialog-title {
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.dialog-body {
+  min-height: 0;
+  padding: var(--space-2);
+  overflow: auto;
+}
