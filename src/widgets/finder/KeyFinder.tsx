@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react'
-import { Select, Toggle } from '../../components/controls.tsx'
+import { IconButton, Select, Toggle } from '../../components/controls.tsx'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { chromaToNote, formatNote, formatScale } from '../../theory/index.ts'
@@ -66,9 +66,7 @@ export function KeyFinder() {
         >
           Clear
         </button>
-        <button type="button" className="button square" title="Close (Esc)" onClick={() => session.set({ selecting: false })}>
-          X
-        </button>
+        <IconButton icon="close" label="Close (Esc)" onClick={() => session.set({ selecting: false })} />
       </header>
 
       <p className="finder-notes" aria-live="polite">

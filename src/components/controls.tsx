@@ -4,6 +4,48 @@
  */
 
 import type { CSSProperties, ReactNode } from 'react'
+import { ICONS, ICON_VIEW_BOX } from './icons.ts'
+import type { IconName } from './icons.ts'
+
+/**
+ * Draws an icon from icons.ts. It takes the text colour of whatever it is in
+ * and is hidden from screen readers, so the element around it must carry the
+ * accessible name.
+ */
+export function Icon({ name }: { readonly name: IconName }) {
+  return (
+    <svg className="icon" viewBox={ICON_VIEW_BOX} aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  )
+}
+
+interface IconButtonProps {
+  readonly icon: IconName
+  /** What the button does. Shown as a tooltip and read by screen readers, since there is no visible text. */
+  readonly label: string
+  readonly onClick: () => void
+  /** Give this to make the button a toggle: it then shows as on or off. */
+  readonly pressed?: boolean
+  readonly disabled?: boolean
+}
+
+/** A square button showing only an icon. With `pressed` it is an on/off toggle. */
+export function IconButton({ icon, label, onClick, pressed, disabled }: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      className="button icon-button"
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Icon name={icon} />
+    </button>
+  )
+}
 
 interface ToggleProps {
   readonly pressed: boolean
@@ -13,7 +55,7 @@ interface ToggleProps {
   readonly children: ReactNode
 }
 
-/** A button that stays on or off. */
+/** A text button that stays on or off. For an icon, use `IconButton` with `pressed`. */
 export function Toggle({ pressed, onChange, title, disabled, children }: ToggleProps) {
   return (
     <button

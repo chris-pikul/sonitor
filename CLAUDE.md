@@ -54,6 +54,7 @@ The style is clean techno vector: solid lines and geometric shapes, mostly monoc
 - No gradients of any kind. This also rules out gradient-like effects such as soft shadows and glows; use solid fills and strokes.
 - The UI font is Share Tech Mono (`--font-ui`), self-hosted through `@fontsource/share-tech-mono` so it works offline. It has a single weight (400) and only Latin glyphs: do not use bold for emphasis (use the gray scale or size), and check that music symbols such as ♯ ♭ ♮ ° ø render acceptably, since they fall back to another font.
 - Spacing and sizing sit on an 8px grid. Use the `--space-N` tokens (N × 8px) or `calc(var(--grid) * N)` for margins, padding, gaps, and component dimensions; no off-grid values such as 4px or 12px. Stroke widths (`--stroke`, `--stroke-bold`) are exempt.
+- Icons are inline SVG from the registry in `src/components/icons.ts`: Material Symbols, Sharp style, weight 300, optical size 24, unfilled (Apache 2.0). Add one by copying its path data into that file under a name for what it means in the app; the file's header has the steps and the rules for drawing a matching icon when Material Symbols has none. Render with `Icon` or `IconButton` (which is also the icon toggle, via `pressed`) from `src/components/controls.tsx`. Do not add an icon font or an icon package.
 - Draw widgets as vectors (SVG), not raster images.
 
 ## Architecture

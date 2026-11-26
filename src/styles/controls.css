@@ -38,10 +38,33 @@
   color: var(--intent-select-6);
 }
 
-/* A button holding a single character. */
-.button.square {
+/*
+ * Icons are drawn at 24px, the size they are designed for, in the current
+ * text colour.
+ */
+.icon {
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  fill: currentColor;
+}
+
+/*
+ * A square button holding one icon. The icon is as big as the button, so it
+ * overhangs the space inside the border by the border's width on each side;
+ * the negative margin centres it. Nothing is clipped, because every icon has
+ * empty space around its artwork.
+ */
+.button.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--space-3);
   padding: 0;
+}
+
+.icon-button .icon {
+  margin: calc(-1 * var(--stroke));
 }
 
 /* Drop-down: the native arrow is replaced with a drawn triangle. */

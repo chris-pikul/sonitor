@@ -6,7 +6,7 @@
 
 import { audioState } from '../../audio/engine.ts'
 import { INSTRUMENTS } from '../../audio/instruments.ts'
-import { Select, Switch, Toggle } from '../../components/controls.tsx'
+import { IconButton, Select, Switch } from '../../components/controls.tsx'
 import { midiState } from '../../input/midi.ts'
 import type { MidiStatus } from '../../input/midi.ts'
 import { panic } from '../../input/player.ts'
@@ -82,30 +82,27 @@ export function KeyboardHeader() {
 
       <div className="field" role="group" aria-label="Octave">
         <span>Oct</span>
-        <button
-          type="button"
-          className="button square"
-          title="Octave down (Z)"
+        <IconButton
+          icon="remove"
+          label="Octave down (Z)"
           disabled={octave <= MIN_OCTAVE}
           onClick={() => settings.set({ octave: octave - 1 })}
-        >
-          -
-        </button>
+        />
         <output className="readout">C{octave}</output>
-        <button
-          type="button"
-          className="button square"
-          title="Octave up (X)"
+        <IconButton
+          icon="add"
+          label="Octave up (X)"
           disabled={octave >= MAX_OCTAVE}
           onClick={() => settings.set({ octave: octave + 1 })}
-        >
-          +
-        </button>
+        />
       </div>
 
-      <Toggle pressed={labels} onChange={(value) => settings.set({ labels: value })} title="Show note names on every key">
-        Names
-      </Toggle>
+      <IconButton
+        icon="noteNames"
+        label="Show note names on every key"
+        pressed={labels}
+        onClick={() => settings.set({ labels: !labels })}
+      />
 
       {/* The scale controls only mean something with a scale selected, so they come and go with it. */}
       {scaleActive && (
@@ -121,31 +118,28 @@ export function KeyboardHeader() {
       )}
       {/* Degrees are part of showing the scale, so "off" takes them away too. */}
       {scaleActive && scaleDisplay !== 'off' && (
-        <Toggle
+        <IconButton
+          icon="degrees"
+          label="Show each key's degree of the selected scale (1, b3, #4)"
           pressed={degrees}
-          onChange={(value) => settings.set({ degrees: value })}
-          title="Show each key's degree of the selected scale (1, b3, #4)"
-        >
-          Degrees
-        </Toggle>
+          onClick={() => settings.set({ degrees: !degrees })}
+        />
       )}
 
-      <Toggle
+      <IconButton
+        icon="typing"
+        label="Play notes from the computer keyboard (A to ' for notes, Z/X octave, C/V velocity)"
         pressed={computerKeys}
-        onChange={(value) => settings.set({ computerKeys: value })}
-        title="Play notes from the computer keyboard (A to ' for notes, Z/X octave, C/V velocity)"
-      >
-        Typing
-      </Toggle>
+        onClick={() => settings.set({ computerKeys: !computerKeys })}
+      />
 
-      <Toggle
+      <IconButton
+        icon="midi"
+        label={MIDI_TITLES[midiStatus]}
         pressed={midi && midiStatus === 'on'}
-        onChange={(value) => settings.set({ midi: value })}
-        title={MIDI_TITLES[midiStatus]}
         disabled={midiStatus === 'unsupported' || midiStatus === 'pending'}
-      >
-        MIDI
-      </Toggle>
+        onClick={() => settings.set({ midi: !midi })}
+      />
       {midiStatus === 'on' && (
         <Select
           label="MIDI device"
