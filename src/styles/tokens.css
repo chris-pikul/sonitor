@@ -1,0 +1,63 @@
+/*
+ * Design tokens. The UI is dark only: light marks on a dark ground.
+ * Every gray in the app must come from the 7-step scale below.
+ * Intent colors are for meaning (selection, warning, error), never decoration.
+ * No gradients, soft shadows, or glows anywhere.
+ */
+:root {
+    color-scheme: dark;
+
+    /* Grayscale, darkest to lightest */
+    --gray-0: oklch(0.164869 0.00318078 60); /* page background */
+    --gray-1: oklch(0.267889 0.00511401 60); /* raised surface */
+    --gray-2: oklch(0.356527 0.00668006 60); /* hairlines, inactive fills */
+    --gray-3: oklch(0.44143 0.00800608 60); /* borders, disabled marks */
+    --gray-4: oklch(0.524816 0.00900255 60); /* secondary text */
+    --gray-5: oklch(0.607436 0.00948112 60); /* body text */
+    --gray-6: oklch(0.689616 0.00918529 60); /* primary text, active strokes */
+
+    /* Intent colors: use sparingly */
+    --intent-select-1: oklch(0.267889 0.1008 236.94);
+    --intent-select-2: oklch(0.356527 0.1008 236.94);
+    --intent-select-3: oklch(0.44143 0.1008 236.94);
+    --intent-select-4: oklch(0.524816 0.1008 236.94);
+    --intent-select-5: oklch(0.607436 0.1008 236.94);
+    --intent-select-6: oklch(0.6896 0.1008 236.94);
+
+    --intent-positive-1: oklch(0.267889 0.1008 138.68);
+    --intent-positive-2: oklch(0.356527 0.1008 138.68);
+    --intent-positive-3: oklch(0.44143 0.1008 138.68);
+    --intent-positive-4: oklch(0.524816 0.1008 138.68);
+    --intent-positive-5: oklch(0.607436 0.1008 138.68);
+    --intent-positive-6: oklch(0.6896 0.1008 138.68);
+
+    --intent-caution-1: oklch(0.267889 0.1008 74.22);
+    --intent-caution-2: oklch(0.356527 0.1008 74.22);
+    --intent-caution-3: oklch(0.44143 0.1008 74.22);
+    --intent-caution-4: oklch(0.524816 0.1008 74.22);
+    --intent-caution-5: oklch(0.607436 0.1008 74.22);
+    --intent-caution-6: oklch(0.6896 0.1008 74.22);
+
+    --intent-negative-1: oklch(0.267889 0.1008 18.9);
+    --intent-negative-2: oklch(0.356527 0.1008 18.9);
+    --intent-negative-3: oklch(0.44143 0.1008 18.9);
+    --intent-negative-4: oklch(0.524816 0.1008 18.9);
+    --intent-negative-5: oklch(0.607436 0.1008 18.9);
+    --intent-negative-6: oklch(0.6896 0.1008 18.9);
+
+    --stroke: 1px;
+    --stroke-bold: 2px;
+
+    /* Spacing sits on an 8px grid: --space-N is N * 8px. */
+    --grid: 8px;
+    --space-1: calc(var(--grid) * 1); /* 8px */
+    --space-2: calc(var(--grid) * 2); /* 16px */
+    --space-3: calc(var(--grid) * 3); /* 24px */
+    --space-4: calc(var(--grid) * 4); /* 32px */
+    --space-5: calc(var(--grid) * 5); /* 40px */
+    --space-6: calc(var(--grid) * 6); /* 48px */
+    --space-8: calc(var(--grid) * 8); /* 64px */
+
+    /* Share Tech Mono ships in one weight (400) and Latin only. Do not set bold. */
+    --font-ui: 'Share Tech Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
