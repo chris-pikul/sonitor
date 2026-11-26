@@ -142,6 +142,8 @@ export function KeyboardHeader() {
           label={MIDI_TITLES[midiStatus]}
           pressed={midi && midiStatus === 'on'}
           disabled={midiStatus === 'unsupported' || midiStatus === 'pending'}
+          // Struck through when MIDI cannot be had; the tooltip says why.
+          struck={midiStatus === 'denied' || midiStatus === 'unsupported'}
           onClick={() => settings.set({ midi: !midi })}
         />
         <Select
@@ -151,15 +153,10 @@ export function KeyboardHeader() {
           disabled={midiStatus !== 'on'}
           onChange={(value) => settings.set({ midiInput: value })}
         />
-        {midiStatus === 'denied' && (
-          <span className="status error" role="status">
-            Blocked
-          </span>
-        )}
       </Group>
 
       <Group label="Panic" end>
-        <IconButton icon="stop" label="Stop all sound" onClick={panic} />
+        <IconButton icon="panic" label="Stop all sound" onClick={panic} />
       </Group>
     </div>
   )

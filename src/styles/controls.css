@@ -82,6 +82,28 @@
 }
 
 /*
+ * Struck through: a diagonal line across the icon, for something blocked or
+ * unavailable. It is a thin bar, as long as the icon's diagonal is wide,
+ * turned 45 degrees about the button's centre. The "negative" colour marks it
+ * as a problem rather than just an off state.
+ */
+.button.icon-button.is-struck {
+  position: relative;
+}
+
+.icon-button.is-struck::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--space-3);
+  height: var(--stroke-bold);
+  background: var(--intent-negative-6);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+
+/*
  * The icon is as big as the button, so it overhangs the space inside the
  * border by the border's width on each side; the negative margin centres it.
  */

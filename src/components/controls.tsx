@@ -28,14 +28,16 @@ interface IconButtonProps {
   /** Give this to make the button a toggle: it then shows as on or off. */
   readonly pressed?: boolean
   readonly disabled?: boolean
+  /** Draws a diagonal line through the icon, meaning the thing it stands for is blocked or unavailable. */
+  readonly struck?: boolean
 }
 
 /** A square button showing only an icon. With `pressed` it is an on/off toggle. */
-export function IconButton({ icon, label, onClick, pressed, disabled }: IconButtonProps) {
+export function IconButton({ icon, label, onClick, pressed, disabled, struck }: IconButtonProps) {
   return (
     <button
       type="button"
-      className="button icon-button"
+      className={struck ? 'button icon-button is-struck' : 'button icon-button'}
       aria-label={label}
       aria-pressed={pressed}
       title={label}
