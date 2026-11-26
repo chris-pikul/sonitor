@@ -188,13 +188,27 @@ export function scaleModes(scale: Scale): Scale[] {
 }
 
 /**
- * Names a MIDI number the way a scale spells it: MIDI 70 is Bb4 in F major
- * and A#4 in B major. Notes outside the scale, or any note when there is no
- * scale, get the default sharp name.
+ * How each of the twelve semitones above a tonic is usually spelled when it
+ * is not a scale note: flat degrees, except the raised fourth. These are the
+ * names chromatic chords go by (bII, bIII, #IV, bVI, bVII).
+ */
+const CHROMATIC_DEGREES = toIntervals('P1 m2 M2 m3 M3 P4 A4 P5 m6 M6 m7 M7')
+
+/**
+ * Names a MIDI number in the context of a scale.
+ *
+ * A note in the scale is spelled the way the scale spells it: MIDI 70 is Bb4
+ * in F major and A#4 in B major. A note outside the scale is spelled by its
+ * distance from the tonic (see `CHROMATIC_DEGREES`), so in C major the black
+ * keys are Db, Eb, F#, Ab, Bb and an E flat chord is named Eb, not D#. With no
+ * scale, notes get the default sharp name.
  */
 export function spellInScale(midi: number, scale?: Scale): Note {
-  const match = scale && scaleNotes(scale).find((note) => toChroma(note) === mod(midi, OCTAVE))
-  return match ? spellMidi(midi, match) : midiToNote(midi)
+  if (!scale) return midiToNote(midi)
+  const chroma = mod(midi, OCTAVE)
+  const inScale = scaleNotes(scale).find((note) => toChroma(note) === chroma)
+  const chromatic = () => transpose(scale.tonic, CHROMATIC_DEGREES[mod(chroma - toChroma(scale.tonic), OCTAVE)])
+  return spellMidi(midi, inScale ?? chromatic())
 }
 
 /** Pitch content of a scale type relative to its tonic. */

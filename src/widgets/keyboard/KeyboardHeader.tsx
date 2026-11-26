@@ -13,7 +13,15 @@ import { panic } from '../../input/player.ts'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { ALL_MIDI_INPUTS, MAX_OCTAVE, MIN_OCTAVE, settings } from '../../state/settings.ts'
-import { formatChord, formatNote, identifyChords, midiToFrequency, spellInScale } from '../../theory/index.ts'
+import {
+  chordToRoman,
+  formatChord,
+  formatNote,
+  formatRoman,
+  identifyChords,
+  midiToFrequency,
+  spellInScale,
+} from '../../theory/index.ts'
 import type { ScaleDisplay } from '../../state/settings.ts'
 
 const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
@@ -44,20 +52,31 @@ const EMPTY_READOUT = '--'
  * A set of notes can often be read as more than one chord (C E G A is C6 or
  * Am7 over C). The first reading, which is the root position one when there
  * is one, is shown at full strength and the others follow in gray.
+ *
+ * While a scale is being shown on the keys, the right side adds the first
+ * reading's roman numeral in that key: `ii7`, `V`, `bIII`. Numerals are
+ * measured against the major scale (see theory/roman.ts), so the chord on the
+ * third degree of a minor key reads `bIII`. A slash chord's bass is not part
+ * of its numeral.
  */
 function ChordReadout() {
   const held = useStore(session, (state) => state.held)
   const scale = useStore(session, (state) => state.scale)
+  const scaleShown = useStore(settings, (state) => state.scaleDisplay !== 'off')
 
-  const [first, ...others] = identifyChords(held.map((midi) => spellInScale(midi, scale))).map((chord) =>
-    formatChord(chord),
-  )
+  const chords = identifyChords(held.map((midi) => spellInScale(midi, scale)))
+  const [first, ...others] = chords.map((chord) => formatChord(chord))
+  const roman = scale && scaleShown && chords.length > 0 ? formatRoman(chordToRoman(chords[0], scale.tonic)) : undefined
 
   return (
     <Group label="Chord">
       <output className={first ? 'readout chord' : 'readout chord is-off'} aria-live="polite">
         {first ?? EMPTY_READOUT}
         {others.length > 0 && <span className="readout-alternates"> {others.join(' ')}</span>}
+      </output>
+      {/* Always takes its space, so the panel does not shift when a numeral appears. */}
+      <output className="readout roman" aria-label="Roman numeral" aria-live="polite">
+        {roman}
       </output>
     </Group>
   )

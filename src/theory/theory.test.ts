@@ -276,8 +276,16 @@ describe('scale', () => {
     expect(formatNote(spellInScale(70, toScale('F major')))).toBe('Bb4')
     expect(formatNote(spellInScale(70, toScale('B major')))).toBe('A#4')
     expect(formatNote(spellInScale(65, toScale('F# major')))).toBe('E#4')
-    expect(formatNote(spellInScale(61, toScale('C major')))).toBe('C#4') // not in the scale
-    expect(formatNote(spellInScale(61))).toBe('C#4')
+    expect(formatNote(spellInScale(61))).toBe('C#4') // no scale: sharps
+  })
+
+  it('names notes outside the scale by their distance from the tonic', () => {
+    const outside = (scale: string, midis: number[]) =>
+      midis.map((midi) => formatNote(spellInScale(midi, toScale(scale)))).join(' ')
+    expect(outside('C major', [61, 63, 66, 68, 70])).toBe('Db4 Eb4 F#4 Ab4 Bb4')
+    expect(outside('A minor', [58, 61, 63, 66, 68])).toBe('Bb3 C#4 D#4 F#4 G#4')
+    expect(outside('F# major', [67, 69, 72])).toBe('G4 A4 B#4') // b2, b3, #4 of F#
+    expect(formatNote(spellInScale(71, toScale('Gb major')))).toBe('Cb5') // in the scale, octave from the letter
   })
 
   it('searches every scale type by default', () => {

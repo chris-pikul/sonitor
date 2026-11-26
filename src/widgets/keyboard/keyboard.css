@@ -57,6 +57,15 @@
   text-transform: none; /* case matters in chord symbols: Cm7 is not CM7 */
 }
 
+/* The chord's roman numeral in the selected key, at the right of the chord group. */
+.readout.roman {
+  width: calc(var(--grid) * 8);
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  text-transform: none; /* case matters here too: ii is minor, II is major */
+}
+
 /* Other ways to read the same notes, quieter than the first. */
 .readout-alternates {
   color: var(--gray-4);
