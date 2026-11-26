@@ -92,8 +92,7 @@
 
 /*
  * Picked in selecting mode, in every octave. The same hue as a held key but a
- * step darker, so a press still shows on a picked key. These rules come after
- * the out-of-scale ones so a picked key is coloured even outside the scale.
+ * step darker, so a press still shows on a picked key.
  */
 .key.white.is-selected .key-body {
   fill: var(--intent-select-5);

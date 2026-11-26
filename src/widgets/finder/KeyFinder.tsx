@@ -87,12 +87,15 @@ export function KeyFinder() {
               const name = formatScale(scale)
               return (
                 <li key={name}>
-                  {/* Choosing a result sets the scale but leaves the finder open, so results can be compared. */}
+                  {/*
+                    Choosing a result sets the scale and closes the finder. The keyboard does not
+                    show a scale while notes are being picked, so closing is what reveals the choice.
+                  */}
                   <button
                     type="button"
                     className="button"
                     aria-pressed={name === currentName}
-                    onClick={() => session.set({ scale })}
+                    onClick={() => session.set({ scale, selecting: false })}
                   >
                     {name}
                   </button>

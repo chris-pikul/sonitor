@@ -77,8 +77,8 @@ The flow is one direction: input source → `player` → audio engine + `session
 
 ### Selecting mode and the key finder (`src/widgets/finder/`)
 
-- `session.selecting` puts the whole app in a note-picking mode: while it is on, `player.noteOn` toggles the played note's pitch class in `session.selection` (so pointer, typing, and MIDI all pick notes), and the keyboard colours picked keys in every octave (`is-selected`). Any tool that needs the user to choose notes should reuse this rather than add its own picking.
-- The key finder is a popover over the work area (`.app-work` in `App.tsx` is the anchor for such overlays; they must not cover the keyboard). Its button toggles `selecting`; `search.ts` ranks `findScales` results (exact matches, then scales whose tonic was picked); choosing a result sets `session.scale` and leaves the popover open.
+- `session.selecting` puts the whole app in a note-picking mode: while it is on, `player.noteOn` toggles the played note's pitch class in `session.selection` (so pointer, typing, and MIDI all pick notes), and the keyboard colours picked keys in every octave (`is-selected`) and stops showing the scale (no dimming, tonic marker, or degrees) until selecting ends. Any tool that needs the user to choose notes should reuse this rather than add its own picking.
+- The key finder is a popover over the work area (`.app-work` in `App.tsx` is the anchor for such overlays; they must not cover the keyboard). Its button toggles `selecting`; `search.ts` ranks `findScales` results (exact matches, then scales whose tonic was picked); choosing a result sets `session.scale` and closes the popover.
 
 ### Keyboard widget (`src/widgets/keyboard/`)
 

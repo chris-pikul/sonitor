@@ -89,23 +89,28 @@ export function Keys() {
 
   const keys = useMemo(() => layoutKeys(size.width, size.height, octave), [size, octave])
 
+  // While notes are being picked, the scale's dimming, tonic marker, and
+  // degrees are suspended: the user is trying to work out the scale, and an
+  // old one on the keys would only mislead. Note names still follow `scale`.
+  const shownScale = selecting ? undefined : scale
+
   // Pitch class masks for everything the session wants pointed out. With no
-  // scale selected every note counts as in the scale, so nothing is dimmed.
-  const scaleMask = useMemo(() => (scale ? maskOf(scaleNotes(scale)) : undefined), [scale])
+  // scale shown every note counts as in the scale, so nothing is dimmed.
+  const scaleMask = useMemo(() => (shownScale ? maskOf(scaleNotes(shownScale)) : undefined), [shownScale])
   const chordMask = useMemo(() => (chord ? maskOf(chordNotes(chord)) : 0), [chord])
-  const tonic = scale && toChroma(scale.tonic)
+  const tonic = shownScale && toChroma(shownScale.tonic)
 
   // Scale degree label for each pitch class in the scale ("1", "b3", "#4").
   const degrees = useMemo(() => {
     const byChroma = new Map<number, string>()
-    if (scale && showDegrees) {
-      const start = toChroma(scale.tonic)
-      for (const interval of scale.type.intervals) {
+    if (shownScale && showDegrees) {
+      const start = toChroma(shownScale.tonic)
+      for (const interval of shownScale.type.intervals) {
         byChroma.set((start + interval.semitones) % OCTAVE, formatDegree(interval))
       }
     }
     return byChroma
-  }, [scale, showDegrees])
+  }, [shownScale, showDegrees])
   const root = chord && toChroma(chord.root)
   const pressed = useMemo(() => new Set(held), [held])
   // Picked notes only show while a tool is collecting them.
