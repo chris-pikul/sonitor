@@ -1,0 +1,49 @@
+/**
+ * User preferences for playing and hearing notes. Saved in `localStorage`, so
+ * every field must be a plain JSON value.
+ */
+
+import { createStore, persist } from '../lib/store.ts'
+
+/** Value of `midiInput` that listens to every connected controller. */
+export const ALL_MIDI_INPUTS = 'all'
+
+/** Limits for the octave setting (scientific octave numbers). */
+export const MIN_OCTAVE = 0
+export const MAX_OCTAVE = 8
+
+export interface Settings {
+  /** Id of the selected instrument (see audio/instruments.ts). */
+  readonly instrument: string
+  /** Master volume from 0 to 1. */
+  readonly volume: number
+  /**
+   * Octave of the computer keyboard's first key (the A key plays C in this
+   * octave). The on-screen keyboard centres on it when it cannot show the
+   * whole range.
+   */
+  readonly octave: number
+  /** Velocity from 0 to 1 for inputs that cannot sense it (pointer, computer keyboard). */
+  readonly velocity: number
+  /** Whether the computer keyboard plays notes. */
+  readonly computerKeys: boolean
+  /** Whether every key shows its note name (C keys always do). */
+  readonly labels: boolean
+  /** Whether MIDI input is switched on. */
+  readonly midi: boolean
+  /** Id of the MIDI input to listen to, or `ALL_MIDI_INPUTS`. */
+  readonly midiInput: string
+}
+
+export const settings = createStore<Settings>({
+  instrument: 'piano',
+  volume: 0.8,
+  octave: 3,
+  velocity: 0.8,
+  computerKeys: true,
+  labels: false,
+  midi: false,
+  midiInput: ALL_MIDI_INPUTS,
+})
+
+persist(settings, 'sonitor.settings')

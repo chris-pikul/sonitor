@@ -1,0 +1,143 @@
+/*
+ * Form controls for option rows: buttons, toggles, drop-downs, sliders.
+ * Everything is 24px tall (three grid units) so a row of them fits a 40px bar.
+ */
+
+.button,
+.select select {
+  height: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-1);
+  border: var(--stroke) solid var(--gray-3);
+  border-radius: 0;
+  background: var(--gray-0);
+  color: var(--gray-5);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled),
+.select select:hover:not(:disabled) {
+  border-color: var(--gray-5);
+  color: var(--gray-6);
+}
+
+.button:disabled,
+.select select:disabled {
+  border-color: var(--gray-2);
+  color: var(--gray-3);
+  cursor: default;
+}
+
+/* A toggle that is on. Colour here is intent: it marks the active state. */
+.button[aria-pressed='true'] {
+  border-color: var(--intent-select-5);
+  color: var(--intent-select-6);
+}
+
+/* A button holding a single character. */
+.button.square {
+  width: var(--space-3);
+  padding: 0;
+}
+
+/* Drop-down: the native arrow is replaced with a drawn triangle. */
+.select {
+  position: relative;
+  display: inline-flex;
+}
+
+.select select {
+  appearance: none;
+  max-width: calc(var(--grid) * 20);
+  padding-right: var(--space-3);
+  text-overflow: ellipsis;
+}
+
+.select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  /* A triangle made from borders: only the top border is visible. */
+  border: 4px solid transparent;
+  border-top-color: var(--gray-4);
+  border-bottom-width: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* A control with a short caption in front of it. */
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A value shown between two buttons. */
+.readout {
+  min-width: var(--space-3);
+  color: var(--gray-6);
+  text-align: center;
+}
+
+/* Short status text beside a control. */
+.status {
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.status.error {
+  color: var(--intent-negative-6);
+}
+
+/*
+ * Slider: a hairline track with a solid rectangular thumb. The track and
+ * thumb need separate rules for WebKit/Blink and Firefox.
+ */
+.range {
+  appearance: none;
+  width: calc(var(--grid) * 10);
+  height: var(--space-3);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: var(--stroke);
+  background: var(--gray-3);
+}
+
+.range::-moz-range-track {
+  height: var(--stroke);
+  background: var(--gray-3);
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--space-1);
+  height: var(--space-2);
+  /* Centre the thumb on the 1px track. */
+  margin-top: calc((var(--stroke) - var(--space-2)) / 2);
+  border: 0;
+  border-radius: 0;
+  background: var(--gray-6);
+}
+
+.range::-moz-range-thumb {
+  width: var(--space-1);
+  height: var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: var(--gray-6);
+}

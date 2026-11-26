@@ -49,6 +49,8 @@ import {
   scaleModes,
   scaleNotes,
   simplifyInterval,
+  spellInScale,
+  spellMidi,
   toChord,
   toChroma,
   toFifths,
@@ -109,6 +111,16 @@ describe('note', () => {
     expect(formatNote(midiToNote(61))).toBe('C#4')
     expect(formatNote(midiToNote(61, 'flat'))).toBe('Db4')
     expect(formatNote(midiToNote(0))).toBe('C-1')
+  })
+
+  it('spells a MIDI number with the right octave', () => {
+    expect(formatNote(spellMidi(61, toNote('Db')))).toBe('Db4')
+    expect(formatNote(spellMidi(60, toNote('B#')))).toBe('B#3')
+    expect(formatNote(spellMidi(59, toNote('Cb')))).toBe('Cb4')
+    for (const name of ['B#3', 'Cb4', 'F##2', 'Ebb5']) {
+      const note = toNote(name)
+      expect(formatNote(spellMidi(toMidi(note), note))).toBe(name)
+    }
   })
 
   it('builds chroma masks that ignore octave and order', () => {
@@ -247,6 +259,14 @@ describe('scale', () => {
     // Enharmonic input and tonic spelling: five flats beats seven sharps.
     expect(keys('C# D# F F# G# A# C')).toEqual(['Db major', 'Bb minor'])
     expect(keys('C C# D')).toEqual([])
+  })
+
+  it('names MIDI numbers the way a scale spells them', () => {
+    expect(formatNote(spellInScale(70, toScale('F major')))).toBe('Bb4')
+    expect(formatNote(spellInScale(70, toScale('B major')))).toBe('A#4')
+    expect(formatNote(spellInScale(65, toScale('F# major')))).toBe('E#4')
+    expect(formatNote(spellInScale(61, toScale('C major')))).toBe('C#4') // not in the scale
+    expect(formatNote(spellInScale(61))).toBe('C#4')
   })
 
   it('searches every scale type by default', () => {

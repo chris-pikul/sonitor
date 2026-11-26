@@ -1,0 +1,194 @@
+/**
+ * The piano keys: an SVG that draws the keyboard, shows what the session says
+ * about each key (held, in or out of the scale, part of the chord), and turns
+ * pointer input into notes.
+ */
+
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { PointerEvent } from 'react'
+import { midiToKeyLabel } from '../../input/computerKeyboard.ts'
+import { noteOff, noteOn } from '../../input/player.ts'
+import { useStore } from '../../lib/store.ts'
+import { session } from '../../state/session.ts'
+import { settings } from '../../state/settings.ts'
+import {
+  OCTAVE,
+  chordNotes,
+  chromaMask,
+  formatNote,
+  pitchClass,
+  scaleNotes,
+  spellInScale,
+  toChroma,
+} from '../../theory/index.ts'
+import type { Note } from '../../theory/index.ts'
+import { layoutKeys } from './layout.ts'
+import type { KeyShape } from './layout.ts'
+
+/**
+ * Distances in pixels from the bottom of a key up to each thing drawn on it
+ * (on the 8px grid). On a white key all three must fit in the strip below the
+ * black keys, which is 51px tall at the smallest keyboard height.
+ */
+const LABEL_BASELINE = 8
+const HINT_BASELINE = 24
+const MARKER_CENTRE = 40
+
+/** Width and height of the scale and chord markers. */
+const MARKER_SIZE = 8
+
+/** Tracks the pixel size of an element so the SVG can be drawn at 1:1. */
+function useSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      setSize({ width, height })
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, size] as const
+}
+
+/** True when the 12-bit pitch class mask contains this MIDI note. */
+function inMask(mask: number, midi: number): boolean {
+  return (mask & (1 << (midi % OCTAVE))) !== 0
+}
+
+function maskOf(notes: readonly Note[]): number {
+  return chromaMask(notes.map(toChroma))
+}
+
+/** The key under a point on screen, if it is one of this keyboard's keys. */
+function keyAt(svg: SVGSVGElement, x: number, y: number): number | undefined {
+  const element = document.elementFromPoint(x, y)
+  if (!(element instanceof SVGElement) || !svg.contains(element)) return undefined
+  const midi = element.dataset.midi
+  return midi === undefined ? undefined : Number(midi)
+}
+
+export function Keys() {
+  const [ref, size] = useSize<HTMLDivElement>()
+  const octave = useStore(settings, (state) => state.octave)
+  const labels = useStore(settings, (state) => state.labels)
+  const computerKeys = useStore(settings, (state) => state.computerKeys)
+  const held = useStore(session, (state) => state.held)
+  const scale = useStore(session, (state) => state.scale)
+  const chord = useStore(session, (state) => state.chord)
+
+  const keys = useMemo(() => layoutKeys(size.width, size.height, octave), [size, octave])
+
+  // Pitch class masks for everything the session wants pointed out. With no
+  // scale selected every note counts as in the scale, so nothing is dimmed.
+  const scaleMask = useMemo(() => (scale ? maskOf(scaleNotes(scale)) : undefined), [scale])
+  const chordMask = useMemo(() => (chord ? maskOf(chordNotes(chord)) : 0), [chord])
+  const tonic = scale && toChroma(scale.tonic)
+  const root = chord && toChroma(chord.root)
+  const pressed = useMemo(() => new Set(held), [held])
+
+  /**
+   * The note each active pointer is on. A pointer that has slid off the keys
+   * stays in the map with `undefined` so it can slide back on (a glissando).
+   */
+  const pointers = useRef(new Map<number, number | undefined>())
+
+  /** Moves a pointer to a new key (or to none), releasing the old note and pressing the new. */
+  const movePointer = (pointerId: number, midi: number | undefined) => {
+    const source = `pointer:${pointerId}`
+    const previous = pointers.current.get(pointerId)
+    if (previous === midi) return
+    if (previous !== undefined) noteOff(previous, source)
+    if (midi !== undefined) noteOn(midi, source)
+    pointers.current.set(pointerId, midi)
+  }
+
+  const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return // left button only
+    // Capturing keeps move and up events coming even if the pointer leaves the keyboard.
+    event.currentTarget.setPointerCapture(event.pointerId)
+    movePointer(event.pointerId, keyAt(event.currentTarget, event.clientX, event.clientY))
+  }
+
+  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
+    if (!pointers.current.has(event.pointerId)) return // hovering, not pressing
+    movePointer(event.pointerId, keyAt(event.currentTarget, event.clientX, event.clientY))
+  }
+
+  const onPointerEnd = (event: PointerEvent<SVGSVGElement>) => {
+    movePointer(event.pointerId, undefined)
+    pointers.current.delete(event.pointerId)
+  }
+
+  const renderKey = (key: KeyShape) => {
+    const { midi, black, x, width, height } = key
+    const chroma = midi % OCTAVE
+    const centre = x + width / 2
+
+    const classes = ['key', black ? 'black' : 'white']
+    if (pressed.has(midi)) classes.push('is-pressed')
+    if (scaleMask !== undefined && !inMask(scaleMask, midi)) classes.push('is-out')
+
+    // C keys always carry their octave as a landmark; other names are optional.
+    const note = spellInScale(midi, scale)
+    const label = chroma === 0 ? formatNote(note) : labels ? formatNote(pitchClass(note)) : undefined
+    const hint = computerKeys ? midiToKeyLabel(midi, octave) : undefined
+
+    return (
+      <g key={midi} className={classes.join(' ')}>
+        <rect className="key-body" data-midi={midi} x={x} y={0} width={width} height={height} />
+        {/* A square marks the tonic of the scale. */}
+        {chroma === tonic && (
+          <rect
+            className="key-marker tonic"
+            x={centre - MARKER_SIZE / 2}
+            y={height - MARKER_CENTRE - MARKER_SIZE / 2}
+            width={MARKER_SIZE}
+            height={MARKER_SIZE}
+          />
+        )}
+        {/* A dot marks each chord tone, drawn larger on the chord's root. */}
+        {inMask(chordMask, midi) && (
+          <circle
+            className={chroma === root ? 'key-marker chord root' : 'key-marker chord'}
+            cx={centre}
+            cy={height - MARKER_CENTRE}
+            r={MARKER_SIZE / 2}
+          />
+        )}
+        {hint && (
+          <text className="key-hint" x={centre} y={height - HINT_BASELINE}>
+            {hint}
+          </text>
+        )}
+        {label && (
+          <text className="key-label" x={centre} y={height - LABEL_BASELINE}>
+            {label}
+          </text>
+        )}
+      </g>
+    )
+  }
+
+  return (
+    <div className="keys" ref={ref}>
+      <svg
+        role="group"
+        aria-label="Piano keys"
+        width={size.width}
+        height={size.height}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onLostPointerCapture={onPointerEnd}
+        onContextMenu={(event) => event.preventDefault()} // long press on touch screens
+      >
+        {keys.map(renderKey)}
+      </svg>
+    </div>
+  )
+}

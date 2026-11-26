@@ -58,11 +58,28 @@ The style is clean techno vector: solid lines and geometric shapes, mostly monoc
 
 ## Architecture
 
-The app shell (`src/App.tsx`) and the theory library exist; no widgets yet. The points about widgets below are the intended shape.
+The app shell (`src/App.tsx`) is a header, a scrolling work area for widgets, and the keyboard widget fixed along the bottom. The keyboard is the first widget; `ScalePicker` and `NowPlaying` are minimal stand-ins that exercise the shared state until the real widgets (circle of fifths, key finder, chord list) replace them.
 
 - Offline support comes from `vite-plugin-pwa` in `vite.config.ts` (generated Workbox service worker, auto-update, manifest defined inline). Everything the app needs must be a bundled or `public/` asset matched by `workbox.globPatterns`; never load fonts, scripts, or data from a CDN.
 - All music theory lives in `src/theory/`, a pure TypeScript library with no React, DOM, or audio imports. Widgets are thin views over it and import from `src/theory/index.ts`. Do not put theory logic in components.
-- The widgets are meant to be connected: choosing a key in one (circle of fifths, key finder) should drive the others (chords in key, progressions). Shared musical context such as key, mode, and tuning reference belongs in one shared state, not in per-widget copies.
+- Widgets are connected through one shared store, `session` in `src/state/session.ts`: the working `scale`, a `chord` to point out, the `tuning`, and the `held` notes. A widget that wants the keyboard to show something sets `scale` or `chord`; a widget that wants to know what is being played reads `held`. Do not keep per-widget copies of these.
+- State lives in tiny stores outside React (`createStore`/`useStore` in `src/lib/store.ts`) so the audio engine and input code share it with components. `session` is not saved; `settings` (`src/state/settings.ts`: instrument, volume, octave, toggles, MIDI device) is persisted to `localStorage` and must hold only JSON values. `useStore` selectors must return a stable reference, so select fields directly.
+
+### Playing notes (`src/input/`, `src/audio/`)
+
+The flow is one direction: input source → `player` → audio engine + `session.held`.
+
+- **`input/player.ts` is the only entry point for playing.** Pointer, computer keyboard, and MIDI all call `noteOn(midi, source)` / `noteOff(midi, source)`. It reference counts by source (a note stops when every source has let go), handles the sustain pedal, computes the frequency from `session.tuning`, and publishes `held`. New inputs (for example a widget that auditions a chord) should call it too rather than the engine.
+- **`audio/engine.ts`** owns the single `AudioContext`, created on the first user gesture, and follows `settings` for instrument and volume. It is never called from components.
+- **`audio/instruments.ts`** is the sound bank list. Sampled instruments play mp3s from `public/soundfonts/<id>/` (one sample every three semitones, A0 to C8, pitch shifted to the exact frequency, which is also how temperaments apply); synth instruments are oscillators. Adding a sampled instrument is a folder of samples plus one line in `INSTRUMENTS`. Samples are CC BY 3.0 (see `public/soundfonts/NOTICE.md`) and are precached by the service worker, so every bank costs offline storage.
+- **`input/computerKeyboard.ts`** uses the Ableton layout by physical key (`event.code`). It ignores key presses while a text field or drop-down has focus, which is why `Select` in `src/components/controls.tsx` blurs itself after a change.
+- **`input/midi.ts`** listens to every MIDI input and filters by the bound device per message.
+
+### Keyboard widget (`src/widgets/keyboard/`)
+
+- `layout.ts` is pure geometry: it fits as many whole octaves (C to C, at most C1 to C8) as the width allows at a minimum key width, centred on the `octave` setting. `Keys.tsx` draws them as SVG at 1:1 pixels and handles pointers (multi-touch and glissando).
+- Key appearance is driven by classes on each key group: `is-pressed` (in `session.held`), `is-out` (not in `session.scale`, drawn in middle grays to look disabled but still playable), plus `.key-marker` shapes for the scale tonic and chord tones. Colours are in `keyboard.css`.
+- Shared option-row controls (buttons, toggles, drop-downs, sliders) are styled in `src/styles/controls.css`; reuse them in other widgets' headers.
 
 ### Theory library (`src/theory/`)
 

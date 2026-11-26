@@ -1,0 +1,245 @@
+/**
+ * Tests for the input layer and the keyboard geometry: everything between a
+ * physical key and a note, short of the browser APIs themselves.
+ */
+
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// The player drives the audio engine, which needs a browser. Replace it with
+// spies so the tests can see exactly which notes would have sounded.
+vi.mock('../audio/engine.ts', () => ({
+  startNote: vi.fn(),
+  stopNote: vi.fn(),
+  stopAllNotes: vi.fn(),
+}))
+
+import { startNote, stopAllNotes, stopNote } from '../audio/engine.ts'
+import { SAMPLE_NOTES, findInstrument, nearestSample, sampleFile } from '../audio/instruments.ts'
+import { createStore } from '../lib/store.ts'
+import { session } from '../state/session.ts'
+import { JUST_INTONATION } from '../theory/index.ts'
+import { isBlackKey, keyboardRange, layoutKeys } from '../widgets/keyboard/layout.ts'
+import { codeToMidi, controlKey, midiToKeyLabel } from './computerKeyboard.ts'
+import { parseMidiMessage } from './midi.ts'
+import { noteOff, noteOn, panic, releaseSource, setSustain } from './player.ts'
+
+describe('store', () => {
+  it('merges updates and notifies only on real changes', () => {
+    const store = createStore({ a: 1, b: 'x' })
+    const listener = vi.fn()
+    const unsubscribe = store.subscribe(listener)
+
+    store.set({ a: 2 })
+    expect(store.get()).toEqual({ a: 2, b: 'x' })
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    store.set({ a: 2 }) // same value
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    unsubscribe()
+    store.set({ a: 3 })
+    expect(listener).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('player', () => {
+  beforeEach(() => {
+    panic()
+    vi.clearAllMocks()
+  })
+
+  it('starts and stops notes and publishes what is held', () => {
+    noteOn(64, 'a', 0.5)
+    noteOn(60, 'a', 0.5)
+    expect(session.get().held).toEqual([60, 64]) // lowest first
+    expect(startNote).toHaveBeenCalledWith(60, expect.closeTo(261.626, 3), 0.5)
+
+    noteOff(60, 'a')
+    expect(stopNote).toHaveBeenCalledWith(60)
+    expect(session.get().held).toEqual([64])
+  })
+
+  it('keeps a note sounding until every input lets go', () => {
+    noteOn(60, 'pointer:1')
+    noteOn(60, 'midi')
+    noteOff(60, 'pointer:1')
+    expect(stopNote).not.toHaveBeenCalled()
+    expect(session.get().held).toEqual([60])
+
+    noteOff(60, 'midi')
+    expect(stopNote).toHaveBeenCalledWith(60)
+    expect(session.get().held).toEqual([])
+  })
+
+  it('ignores releases of notes that are not held and notes out of range', () => {
+    noteOff(60, 'a')
+    noteOn(128, 'a')
+    noteOn(-1, 'a')
+    expect(startNote).not.toHaveBeenCalled()
+    expect(stopNote).not.toHaveBeenCalled()
+  })
+
+  it('holds released notes while the sustain pedal is down', () => {
+    setSustain(true)
+    noteOn(60, 'midi')
+    noteOff(60, 'midi')
+    expect(stopNote).not.toHaveBeenCalled() // still ringing
+    expect(session.get().held).toEqual([]) // but no longer held
+
+    setSustain(false)
+    expect(stopNote).toHaveBeenCalledWith(60)
+  })
+
+  it('does not cut a note that was struck again under the pedal', () => {
+    setSustain(true)
+    noteOn(60, 'midi')
+    noteOff(60, 'midi')
+    noteOn(60, 'midi') // held again
+    setSustain(false)
+    expect(stopNote).not.toHaveBeenCalled()
+  })
+
+  it('releases everything from one kind of source', () => {
+    noteOn(60, 'pointer:1')
+    noteOn(62, 'pointer:2')
+    noteOn(64, 'midi')
+    releaseSource('pointer')
+    expect(session.get().held).toEqual([64])
+  })
+
+  it('silences everything on panic', () => {
+    noteOn(60, 'a')
+    panic()
+    expect(stopAllNotes).toHaveBeenCalled()
+    expect(session.get().held).toEqual([])
+  })
+
+  it('plays in the session tuning', () => {
+    session.set({ tuning: { a4: 440, temperament: JUST_INTONATION, tonic: 0 } })
+    noteOn(60, 'a', 1)
+    expect(startNote).toHaveBeenCalledWith(60, expect.closeTo(264, 6), 1)
+    session.set({ tuning: { ...session.get().tuning, temperament: Array.from({ length: 12 }, (_, i) => 2 ** (i / 12)) } })
+  })
+})
+
+describe('computer keyboard', () => {
+  it('maps the home row to white keys from C and the row above to black keys', () => {
+    expect(codeToMidi('KeyA', 3)).toBe(48) // C3
+    expect(codeToMidi('KeyW', 3)).toBe(49) // C#3
+    expect(codeToMidi('KeyJ', 3)).toBe(59) // B3
+    expect(codeToMidi('KeyK', 3)).toBe(60) // C4
+    expect(codeToMidi('Quote', 3)).toBe(65) // F4
+    expect(codeToMidi('KeyA', 4)).toBe(60)
+    expect(codeToMidi('KeyQ', 3)).toBeUndefined()
+  })
+
+  it('labels the on-screen keys it can play', () => {
+    expect(midiToKeyLabel(48, 3)).toBe('A')
+    expect(midiToKeyLabel(64, 3)).toBe(';')
+    expect(midiToKeyLabel(47, 3)).toBeUndefined() // below the octave
+    expect(midiToKeyLabel(66, 3)).toBeUndefined() // past the last key
+  })
+
+  it('moves octave and velocity within their limits', () => {
+    expect(controlKey('KeyZ', 3, 0.8)).toEqual({ octave: 2 })
+    expect(controlKey('KeyX', 3, 0.8)).toEqual({ octave: 4 })
+    expect(controlKey('KeyZ', 0, 0.8)).toEqual({ octave: 0 })
+    expect(controlKey('KeyX', 8, 0.8)).toEqual({ octave: 8 })
+    expect(controlKey('KeyV', 3, 0.95)).toEqual({ velocity: 1 })
+    expect(controlKey('KeyC', 3, 0.5)?.velocity).toBeCloseTo(0.5 - 20 / 127)
+    expect(controlKey('KeyC', 3, 0.16)?.velocity).toBeCloseTo(20 / 127) // never silent
+    expect(controlKey('KeyA', 3, 0.8)).toBeUndefined()
+  })
+})
+
+describe('midi messages', () => {
+  it('reads note on and off on any channel', () => {
+    expect(parseMidiMessage([0x90, 60, 127])).toEqual({ type: 'noteOn', midi: 60, velocity: 1 })
+    expect(parseMidiMessage([0x95, 60, 64])).toEqual({ type: 'noteOn', midi: 60, velocity: 64 / 127 })
+    expect(parseMidiMessage([0x80, 60, 0])).toEqual({ type: 'noteOff', midi: 60 })
+    expect(parseMidiMessage([0x90, 60, 0])).toEqual({ type: 'noteOff', midi: 60 }) // velocity 0
+  })
+
+  it('reads the sustain pedal and all-notes-off', () => {
+    expect(parseMidiMessage([0xb0, 64, 127])).toEqual({ type: 'sustain', down: true })
+    expect(parseMidiMessage([0xb0, 64, 0])).toEqual({ type: 'sustain', down: false })
+    expect(parseMidiMessage([0xb0, 123, 0])).toEqual({ type: 'allNotesOff' })
+  })
+
+  it('ignores everything else', () => {
+    expect(parseMidiMessage([0xb0, 1, 64])).toBeUndefined() // mod wheel
+    expect(parseMidiMessage([0xe0, 0, 64])).toBeUndefined() // pitch bend
+    expect(parseMidiMessage([0xf8])).toBeUndefined() // clock
+    expect(parseMidiMessage(null)).toBeUndefined()
+  })
+})
+
+describe('instruments', () => {
+  it('samples every third note from A0 to C8', () => {
+    expect(SAMPLE_NOTES).toHaveLength(30)
+    expect(SAMPLE_NOTES[0]).toBe(21)
+    expect(SAMPLE_NOTES.at(-1)).toBe(108)
+  })
+
+  it('picks the nearest sample, at most one semitone away in range', () => {
+    expect(nearestSample(60)).toBe(60)
+    expect(nearestSample(61)).toBe(60)
+    expect(nearestSample(62)).toBe(63)
+    for (let midi = 21; midi <= 108; midi++) {
+      expect(SAMPLE_NOTES).toContain(nearestSample(midi))
+      expect(Math.abs(nearestSample(midi) - midi)).toBeLessThanOrEqual(1)
+    }
+    expect(nearestSample(0)).toBe(21) // clamped below
+    expect(nearestSample(127)).toBe(108) // and above
+  })
+
+  it('names sample files with flats', () => {
+    expect(sampleFile(21)).toBe('A0.mp3')
+    expect(sampleFile(63)).toBe('Eb4.mp3')
+    expect(sampleFile(66)).toBe('Gb4.mp3')
+    expect(sampleFile(108)).toBe('C8.mp3')
+  })
+
+  it('falls back to the default instrument for an unknown id', () => {
+    expect(findInstrument('saw').id).toBe('saw')
+    expect(findInstrument('nope').id).toBe('piano')
+  })
+})
+
+describe('keyboard layout', () => {
+  it('shows C1 to C8 when there is room', () => {
+    expect(keyboardRange(1440, 3)).toEqual({ first: 24, last: 108 })
+    expect(keyboardRange(4000, 3)).toEqual({ first: 24, last: 108 }) // never more
+  })
+
+  it('shortens the range on narrow screens and centres it on the octave', () => {
+    expect(keyboardRange(375, 3)).toEqual({ first: 48, last: 72 }) // C3 to C5
+    expect(keyboardRange(375, 5)).toEqual({ first: 72, last: 96 })
+    expect(keyboardRange(100, 4)).toEqual({ first: 60, last: 72 }) // always one octave
+    expect(keyboardRange(375, 8)).toEqual({ first: 84, last: 108 }) // kept on the keyboard
+    expect(keyboardRange(375, 0)).toEqual({ first: 24, last: 48 })
+  })
+
+  it('knows the black keys', () => {
+    expect([60, 61, 62, 63, 64, 65, 66].map(isBlackKey)).toEqual([false, true, false, true, false, false, true])
+  })
+
+  it('fills the width with white keys and centres black keys on the gaps', () => {
+    const keys = layoutKeys(1500, 160, 3) // 7 octaves: 50 white keys of 30px
+    const whites = keys.filter((key) => !key.black)
+    const blacks = keys.filter((key) => key.black)
+    expect(whites).toHaveLength(50)
+    expect(blacks).toHaveLength(35)
+    expect(whites[0]).toEqual({ midi: 24, black: false, x: 0, width: 30, height: 160 })
+    expect(whites.at(-1)!.x + whites.at(-1)!.width).toBeCloseTo(1500)
+
+    // C#1 straddles the line between C1 and D1 at x = 30.
+    const cSharp = blacks[0]
+    expect(cSharp.midi).toBe(25)
+    expect(cSharp.x + cSharp.width / 2).toBeCloseTo(30)
+    expect(cSharp.height).toBe(96)
+
+    // White keys come first so black keys are drawn on top.
+    expect(keys.findIndex((key) => key.black)).toBe(whites.length)
+  })
+})

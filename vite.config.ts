@@ -21,7 +21,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        // mp3 covers the instrument samples, so every sound works offline.
+        globPatterns: ['**/*.{js,css,html,svg,woff2,mp3}'],
       },
     }),
   ],

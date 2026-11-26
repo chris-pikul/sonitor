@@ -1,0 +1,152 @@
+/*
+ * The keyboard widget: a thin option row over the piano keys, pinned to the
+ * bottom of the app at full width.
+ */
+
+.keyboard {
+  flex: none;
+  border-top: var(--stroke) solid var(--gray-2);
+  background: var(--gray-0);
+}
+
+/* Option row. It scrolls sideways rather than wrapping on narrow screens. */
+.keyboard-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--space-5);
+  padding: 0 var(--space-2);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.keyboard-header > * {
+  flex: none;
+}
+
+.keyboard-title {
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Pushes itself and everything after it to the right end of the row. */
+.keyboard-header .push-end {
+  margin-left: auto;
+}
+
+/* The keys. The SVG inside is sized in script to match this box exactly. */
+.keys {
+  height: calc(var(--grid) * 20);
+  overflow: hidden;
+  /* Fingers on the keys play notes; they must not scroll, zoom, or select. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.keys svg {
+  display: block;
+  cursor: pointer;
+}
+
+/* Shorter keys where the screen is small. */
+@media (max-height: 560px), (max-width: 640px) {
+  .keys {
+    height: calc(var(--grid) * 16);
+  }
+}
+
+/*
+ * Key colours. White keys are the lightest gray and black keys the darkest,
+ * so keys in play have the most contrast. Each key's page-coloured outline
+ * draws the gaps between keys.
+ */
+.key-body {
+  stroke: var(--gray-0);
+  stroke-width: var(--stroke);
+}
+
+.key.white .key-body {
+  fill: var(--gray-6);
+}
+
+.key.black .key-body {
+  fill: var(--gray-0);
+}
+
+/*
+ * Out of the selected scale: both colours fall back toward the middle grays,
+ * which reads as disabled while leaving the keys visible and playable.
+ */
+.key.white.is-out .key-body {
+  fill: var(--gray-3);
+}
+
+.key.black.is-out .key-body {
+  fill: var(--gray-2);
+}
+
+/* Held down. This is the keyboard's one use of colour for state. */
+.key.white.is-pressed .key-body {
+  fill: var(--intent-select-6);
+}
+
+.key.black.is-pressed .key-body {
+  fill: var(--intent-select-4);
+}
+
+/* Everything drawn on top of a key lets the pointer through to the key. */
+.key text,
+.key-marker {
+  pointer-events: none;
+}
+
+.key text {
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+/* Note names. */
+.key.white .key-label {
+  fill: var(--gray-0);
+}
+
+.key.black .key-label {
+  fill: var(--gray-5);
+}
+
+/* Computer keyboard letters, quieter than the note names. */
+.key.white .key-hint {
+  fill: var(--gray-3);
+}
+
+.key.black .key-hint {
+  fill: var(--gray-4);
+}
+
+.key.white.is-out .key-hint {
+  fill: var(--gray-1);
+}
+
+/* Scale tonic: a solid square in the key's text colour. */
+.key.white .key-marker.tonic {
+  fill: var(--gray-0);
+}
+
+.key.black .key-marker.tonic {
+  fill: var(--gray-6);
+}
+
+/* Chord tones: a solid dot, made larger on the root by a stroke of the same colour. */
+.key-marker.chord {
+  fill: var(--intent-caution-5);
+}
+
+.key-marker.chord.root {
+  stroke: var(--intent-caution-5);
+  stroke-width: var(--stroke-bold);
+}

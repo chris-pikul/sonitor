@@ -21,13 +21,15 @@ import {
   chromaToNote,
   formatNote,
   maskContains,
+  midiToNote,
   parseNote,
   pitchClass,
   rotateMask,
+  spellMidi,
   toChroma,
 } from './note.ts'
 import type { AccidentalStyle, Note } from './note.ts'
-import { strict } from './util.ts'
+import { mod, strict } from './util.ts'
 
 export interface ScaleType {
   readonly name: string
@@ -183,6 +185,16 @@ export function scaleModes(scale: Scale): Scale[] {
     const type = BY_INTERVALS.get(intervalKey(rotate(scale.type.intervals, degree)))
     return type ? [{ tonic, type }] : []
   })
+}
+
+/**
+ * Names a MIDI number the way a scale spells it: MIDI 70 is Bb4 in F major
+ * and A#4 in B major. Notes outside the scale, or any note when there is no
+ * scale, get the default sharp name.
+ */
+export function spellInScale(midi: number, scale?: Scale): Note {
+  const match = scale && scaleNotes(scale).find((note) => toChroma(note) === mod(midi, OCTAVE))
+  return match ? spellMidi(midi, match) : midiToNote(midi)
 }
 
 /** Pitch content of a scale type relative to its tonic. */

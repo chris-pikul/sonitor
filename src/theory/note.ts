@@ -154,6 +154,18 @@ export function midiToNote(midi: number, spelling: Spelling = 'sharp'): Note {
   return { ...chromaToNote(midi, spelling), octave: Math.floor(midi / OCTAVE) - 1 }
 }
 
+/**
+ * Gives a MIDI number a chosen spelling: `spellMidi(61, Db)` is Db4. The
+ * octave is worked out so the result sounds at `midi`, which matters at the
+ * octave boundary (MIDI 60 spelled as B# is B#3, not B#4). `spelling` must be
+ * an enharmonic name for that pitch; only its letter and accidental are used.
+ */
+export function spellMidi(midi: number, spelling: Note): Note {
+  // Find the octave of the natural letter once the accidental is undone.
+  const natural = midi - spelling.alter
+  return { letter: spelling.letter, alter: spelling.alter, octave: Math.floor(natural / OCTAVE) - 1 }
+}
+
 // ---------------------------------------------------------------------------
 // Chroma masks
 // ---------------------------------------------------------------------------
