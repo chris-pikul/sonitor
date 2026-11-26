@@ -100,6 +100,7 @@ interface SwitchProps<T extends string> {
   /** The positions from left to right. The first is treated as "off". */
   readonly options: readonly { readonly value: T; readonly label: string }[]
   readonly onChange: (value: T) => void
+  readonly disabled?: boolean
 }
 
 /**
@@ -111,7 +112,7 @@ interface SwitchProps<T extends string> {
  * It is a native range input underneath, which already has the behaviour
  * wanted: click a position, drag the block, or use the arrow keys.
  */
-export function Switch<T extends string>({ label, value, options, onChange }: SwitchProps<T>) {
+export function Switch<T extends string>({ label, value, options, onChange, disabled }: SwitchProps<T>) {
   const index = Math.max(0, options.findIndex((option) => option.value === value))
   const current = options[index].label
   return (
@@ -129,6 +130,7 @@ export function Switch<T extends string>({ label, value, options, onChange }: Sw
       // colours the block when the switch is away from "off".
       style={{ '--positions': options.length } as CSSProperties}
       data-on={index > 0}
+      disabled={disabled}
       onChange={(event) => onChange(options[Number(event.target.value)].value)}
     />
   )

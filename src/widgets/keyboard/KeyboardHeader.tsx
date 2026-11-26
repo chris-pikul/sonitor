@@ -32,6 +32,12 @@ const MIDI_TITLES: Record<MidiStatus, string> = {
   unsupported: 'This browser does not support MIDI input',
 }
 
+/**
+ * Every control is always on the panel, as it would be on hardware. One that
+ * cannot be used yet (the scale switch with no scale selected, the MIDI device
+ * list with MIDI off) is disabled rather than hidden, so the layout never
+ * shifts and it is clear what is there to be used.
+ */
 export function KeyboardHeader() {
   const { instrument, volume, octave, labels, scaleDisplay, degrees, computerKeys, midi, midiInput } = useStore(
     settings,
@@ -104,28 +110,25 @@ export function KeyboardHeader() {
           pressed={labels}
           onClick={() => settings.set({ labels: !labels })}
         />
-        {/* Degrees belong to a scale that is being shown, so they come and go with it. */}
-        {scaleActive && scaleDisplay !== 'off' && (
-          <IconButton
-            icon="degrees"
-            label="Show each key's degree of the selected scale (1, b3, #4)"
-            pressed={degrees}
-            onClick={() => settings.set({ degrees: !degrees })}
-          />
-        )}
+        {/* Degrees belong to a scale that is being shown on the keys. */}
+        <IconButton
+          icon="degrees"
+          label="Show each key's degree of the selected scale (1, b3, #4)"
+          pressed={degrees}
+          disabled={!scaleActive || scaleDisplay === 'off'}
+          onClick={() => settings.set({ degrees: !degrees })}
+        />
       </Group>
 
-      {/* The scale switch only means something with a scale selected. */}
-      {scaleActive && (
-        <Group label="Scale">
-          <Switch
-            label="Scale display"
-            value={scaleDisplay}
-            options={SCALE_DISPLAY_OPTIONS}
-            onChange={(value) => settings.set({ scaleDisplay: value })}
-          />
-        </Group>
-      )}
+      <Group label="Scale">
+        <Switch
+          label="Scale display"
+          value={scaleDisplay}
+          options={SCALE_DISPLAY_OPTIONS}
+          disabled={!scaleActive}
+          onChange={(value) => settings.set({ scaleDisplay: value })}
+        />
+      </Group>
 
       <Group label="Input">
         <IconButton
@@ -141,14 +144,13 @@ export function KeyboardHeader() {
           disabled={midiStatus === 'unsupported' || midiStatus === 'pending'}
           onClick={() => settings.set({ midi: !midi })}
         />
-        {midiStatus === 'on' && (
-          <Select
-            label="MIDI device"
-            value={boundInput}
-            options={midiOptions}
-            onChange={(value) => settings.set({ midiInput: value })}
-          />
-        )}
+        <Select
+          label="MIDI device"
+          value={boundInput}
+          options={midiOptions}
+          disabled={midiStatus !== 'on'}
+          onChange={(value) => settings.set({ midiInput: value })}
+        />
         {midiStatus === 'denied' && (
           <span className="status error" role="status">
             Blocked

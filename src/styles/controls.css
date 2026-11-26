@@ -208,8 +208,13 @@
   cursor: pointer;
 }
 
-.switch:hover {
+.switch:hover:not(:disabled) {
   border-color: var(--gray-5);
+}
+
+.switch:disabled {
+  border-color: var(--gray-2);
+  cursor: default;
 }
 
 .switch::-webkit-slider-runnable-track {
@@ -248,13 +253,16 @@
 
 /*
  * Panel group: a tiny caption above a row of controls, with a hairline on its
- * left dividing it from the group before. The caption row (8px) plus the
- * control row (24px) and 8px of padding above and below fill a 48px bar.
+ * left dividing it from the group before. A 4px gap (half a grid unit, the
+ * one place it is used) keeps the caption off the top edge of full-height
+ * controls such as drop-downs. Caption (8px), gap, and control row (24px) sit
+ * centred in a 48px bar.
  */
 .group {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: calc(var(--grid) / 2);
   align-self: stretch;
   padding: 0 var(--space-2);
   border-left: var(--stroke) solid var(--gray-2);
@@ -278,4 +286,13 @@
 /* Sends a group to the far end of its row. */
 .group.push-end {
   margin-left: auto;
+}
+
+/* A disabled switch keeps its block, in the same dark gray as other disabled controls. */
+.switch:disabled::-webkit-slider-thumb {
+  background: var(--gray-2);
+}
+
+.switch:disabled::-moz-range-thumb {
+  background: var(--gray-2);
 }
