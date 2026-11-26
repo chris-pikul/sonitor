@@ -76,7 +76,8 @@ function ChordReadout() {
       </output>
       {/* Always takes its space, so the panel does not shift when a numeral appears. */}
       <output className="readout roman" aria-label="Roman numeral" aria-live="polite">
-        {roman}
+        {/* The inner span is the inverted block, sized to the numeral; the output keeps a fixed width. */}
+        {roman && <span className="roman-block">{roman}</span>}
       </output>
     </Group>
   )
