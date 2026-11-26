@@ -1,6 +1,6 @@
 /**
  * The keyboard's option row: instrument, volume, octave, and the switches for
- * note names, computer keyboard playing, and MIDI input.
+ * note names, scale degrees, computer keyboard playing, and MIDI input.
  */
 
 import { audioState } from '../../audio/engine.ts'
@@ -10,6 +10,7 @@ import { midiState } from '../../input/midi.ts'
 import type { MidiStatus } from '../../input/midi.ts'
 import { panic } from '../../input/player.ts'
 import { useStore } from '../../lib/store.ts'
+import { session } from '../../state/session.ts'
 import { ALL_MIDI_INPUTS, MAX_OCTAVE, MIN_OCTAVE, settings } from '../../state/settings.ts'
 
 const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
@@ -24,7 +25,8 @@ const MIDI_TITLES: Record<MidiStatus, string> = {
 }
 
 export function KeyboardHeader() {
-  const { instrument, volume, octave, labels, computerKeys, midi, midiInput } = useStore(settings, (state) => state)
+  const { instrument, volume, octave, labels, degrees, computerKeys, midi, midiInput } = useStore(settings, (state) => state)
+  const scaleActive = useStore(session, (state) => state.scale !== undefined)
   const audioStatus = useStore(audioState, (state) => state.status)
   const midiStatus = useStore(midiState, (state) => state.status)
   const midiInputs = useStore(midiState, (state) => state.inputs)
@@ -92,6 +94,17 @@ export function KeyboardHeader() {
       <Toggle pressed={labels} onChange={(value) => settings.set({ labels: value })} title="Show note names on every key">
         Names
       </Toggle>
+
+      {/* Degrees only mean something relative to a scale, so the switch comes and goes with it. */}
+      {scaleActive && (
+        <Toggle
+          pressed={degrees}
+          onChange={(value) => settings.set({ degrees: value })}
+          title="Show each key's degree of the selected scale (1, b3, #4)"
+        >
+          Degrees
+        </Toggle>
+      )}
 
       <Toggle
         pressed={computerKeys}

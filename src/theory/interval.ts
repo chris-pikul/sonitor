@@ -10,8 +10,8 @@
  * in the library is produced by `transpose`.
  */
 
-import { LETTERS, OCTAVE, STEPS, naturalSemitones, toPosition } from './note.ts'
-import type { Note } from './note.ts'
+import { LETTERS, OCTAVE, STEPS, formatAccidental, naturalSemitones, toPosition } from './note.ts'
+import type { AccidentalStyle, Note } from './note.ts'
 import { mod, strict } from './util.ts'
 
 export interface Interval {
@@ -104,6 +104,17 @@ export function formatInterval(interval: Interval): string {
   else quality = 'd'.repeat(-offset - (perfect ? 0 : 1))
 
   return `${sign < 0 ? '-' : ''}${quality}${steps + 1}`
+}
+
+/**
+ * Writes an interval as a scale degree: the number, with an accidental showing
+ * how it differs from the major scale. A m3 is `b3`, an A4 is `#4`, a P5 is
+ * `5`. This is how the notes of a scale or chord are usually labelled ("1 b3
+ * 5"), as opposed to the interval's formal name.
+ */
+export function formatDegree(interval: Interval, style: AccidentalStyle = 'ascii'): string {
+  const offset = interval.semitones - naturalSemitones(interval.steps)
+  return `${formatAccidental(offset, style)}${interval.steps + 1}`
 }
 
 // ---------------------------------------------------------------------------

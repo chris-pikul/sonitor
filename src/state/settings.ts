@@ -29,6 +29,8 @@ export interface Settings {
   readonly computerKeys: boolean
   /** Whether every key shows its note name (C keys always do). */
   readonly labels: boolean
+  /** Whether in-scale keys show their scale degree (1, b3, #4) while a scale is selected. */
+  readonly degrees: boolean
   /** Whether MIDI input is switched on. */
   readonly midi: boolean
   /** Id of the MIDI input to listen to, or `ALL_MIDI_INPUTS`. */
@@ -42,6 +44,7 @@ export const settings = createStore<Settings>({
   velocity: 0.8,
   computerKeys: true,
   labels: false,
+  degrees: false,
   midi: false,
   midiInput: ALL_MIDI_INPUTS,
 })

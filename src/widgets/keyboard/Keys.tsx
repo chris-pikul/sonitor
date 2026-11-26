@@ -15,6 +15,7 @@ import {
   OCTAVE,
   chordNotes,
   chromaMask,
+  formatDegree,
   formatNote,
   pitchClass,
   scaleNotes,
@@ -33,6 +34,9 @@ import type { KeyShape } from './layout.ts'
 const LABEL_BASELINE = 8
 const HINT_BASELINE = 24
 const MARKER_CENTRE = 40
+
+/** Baseline of the scale degree, which takes the marker's place: text of this size is centred on the same line. */
+const DEGREE_BASELINE = MARKER_CENTRE - 4
 
 /** Width and height of the scale and chord markers. */
 const MARKER_SIZE = 8
@@ -75,6 +79,7 @@ export function Keys() {
   const [ref, size] = useSize<HTMLDivElement>()
   const octave = useStore(settings, (state) => state.octave)
   const labels = useStore(settings, (state) => state.labels)
+  const showDegrees = useStore(settings, (state) => state.degrees)
   const computerKeys = useStore(settings, (state) => state.computerKeys)
   const held = useStore(session, (state) => state.held)
   const scale = useStore(session, (state) => state.scale)
@@ -87,6 +92,18 @@ export function Keys() {
   const scaleMask = useMemo(() => (scale ? maskOf(scaleNotes(scale)) : undefined), [scale])
   const chordMask = useMemo(() => (chord ? maskOf(chordNotes(chord)) : 0), [chord])
   const tonic = scale && toChroma(scale.tonic)
+
+  // Scale degree label for each pitch class in the scale ("1", "b3", "#4").
+  const degrees = useMemo(() => {
+    const byChroma = new Map<number, string>()
+    if (scale && showDegrees) {
+      const start = toChroma(scale.tonic)
+      for (const interval of scale.type.intervals) {
+        byChroma.set((start + interval.semitones) % OCTAVE, formatDegree(interval))
+      }
+    }
+    return byChroma
+  }, [scale, showDegrees])
   const root = chord && toChroma(chord.root)
   const pressed = useMemo(() => new Set(held), [held])
 
@@ -136,12 +153,15 @@ export function Keys() {
     const note = spellInScale(midi, scale)
     const label = chroma === 0 ? formatNote(note) : labels ? formatNote(pitchClass(note)) : undefined
     const hint = computerKeys ? midiToKeyLabel(midi, octave) : undefined
+    const chordTone = inMask(chordMask, midi)
+    // A chord dot uses the same spot on the key, and wins it.
+    const degree = chordTone ? undefined : degrees.get(chroma)
 
     return (
       <g key={midi} className={classes.join(' ')}>
         <rect className="key-body" data-midi={midi} x={x} y={0} width={width} height={height} />
-        {/* A square marks the tonic of the scale. */}
-        {chroma === tonic && (
+        {/* A square marks the tonic of the scale, unless degrees are shown: then it reads "1". */}
+        {chroma === tonic && !showDegrees && (
           <rect
             className="key-marker tonic"
             x={centre - MARKER_SIZE / 2}
@@ -151,7 +171,12 @@ export function Keys() {
           />
         )}
         {/* A dot marks each chord tone, drawn larger on the chord's root. */}
-        {inMask(chordMask, midi) && (
+        {degree && (
+          <text className="key-degree" x={centre} y={height - DEGREE_BASELINE}>
+            {degree}
+          </text>
+        )}
+        {chordTone && (
           <circle
             className={chroma === root ? 'key-marker chord root' : 'key-marker chord'}
             cx={centre}

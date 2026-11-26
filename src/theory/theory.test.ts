@@ -27,6 +27,7 @@ import {
   findScaleType,
   findScales,
   formatChord,
+  formatDegree,
   formatInterval,
   formatNote,
   formatRoman,
@@ -55,10 +56,12 @@ import {
   toChroma,
   toFifths,
   toInterval,
+  toIntervals,
   toMidi,
   toNote,
   toRoman,
   toScale,
+  toScaleType,
   transpose,
 } from './index.ts'
 import type { Chord, Note } from './index.ts'
@@ -147,6 +150,14 @@ describe('interval', () => {
   it('formats back to the same name', () => {
     const all = 'P1 A1 d2 m2 M2 A2 d3 m3 M3 A3 d4 P4 A4 d5 P5 A5 d6 m6 M6 A6 d7 m7 M7 A7 d8 P8 m9 M9 A9 P11 A11 m13 M13 dd5 AA4 -m3 -P5'
     for (const name of all.split(' ')) expect(formatInterval(toInterval(name))).toBe(name)
+  })
+
+  it('formats intervals as scale degrees', () => {
+    const degrees = (text: string) => toIntervals(text).map((interval) => formatDegree(interval)).join(' ')
+    expect(degrees('P1 M2 M3 P4 P5 M6 M7')).toBe('1 2 3 4 5 6 7')
+    expect(degrees('m2 m3 A4 d5 m6 m7 d7 M9 A11')).toBe('b2 b3 #4 b5 b6 b7 bb7 9 #11')
+    expect(toScaleType('dorian').intervals.map((interval) => formatDegree(interval)).join(' ')).toBe('1 2 b3 4 5 6 b7')
+    expect(formatDegree(toInterval('m3'), 'unicode')).toBe('♭3')
   })
 
   it('transposes with correct spelling', () => {

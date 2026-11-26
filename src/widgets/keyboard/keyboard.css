@@ -119,6 +119,15 @@
   fill: var(--gray-5);
 }
 
+/* Scale degrees, as strong as the note names. */
+.key.white .key-degree {
+  fill: var(--gray-0);
+}
+
+.key.black .key-degree {
+  fill: var(--gray-6);
+}
+
 /* Computer keyboard letters, quieter than the note names. */
 .key.white .key-hint {
   fill: var(--gray-3);
