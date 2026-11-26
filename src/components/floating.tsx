@@ -11,10 +11,12 @@
  */
 
 import {
+  FloatingArrow,
   FloatingDelayGroup,
   FloatingFocusManager,
   FloatingOverlay,
   FloatingPortal,
+  arrow,
   autoUpdate,
   flip,
   offset,
@@ -39,6 +41,10 @@ const GAP = 8
 
 /** Pixels kept clear between a floating element and the edge of the window. */
 const EDGE_PADDING = 8
+
+/** Size in pixels of the triangle on a tooltip that points at what it describes. */
+const ARROW_WIDTH = 8
+const ARROW_HEIGHT = 4
 
 /** Milliseconds the pointer must rest on something before its tooltip opens, and linger after leaving. */
 const TOOLTIP_DELAY = { open: 500, close: 100 }
@@ -71,8 +77,8 @@ interface TooltipProps {
 }
 
 /**
- * Shows `label` in a small box while the pointer rests on `children` or
- * keyboard focus is in it.
+ * Shows `label` in a small box, with a triangle pointing at `children`, while
+ * the pointer rests on them or keyboard focus is in them.
  *
  * The tooltip is a visual aid only and hidden from screen readers: the
  * control it wraps must carry its own accessible name (`aria-label`), which
@@ -85,11 +91,16 @@ interface TooltipProps {
  */
 export function Tooltip({ label, placement = 'top', children }: TooltipProps) {
   const [open, setOpen] = useState(false)
+  // The arrow element is kept in state, so positioning re-runs once it exists.
+  const [arrowElement, setArrowElement] = useState<SVGSVGElement | null>(null)
   const { refs, floatingStyles, context } = useFloating({
     open,
     onOpenChange: setOpen,
     placement,
-    middleware: ANCHORED,
+    // The arrow middleware comes after the others, so the triangle is placed
+    // against the tooltip's final position, still pointing at the anchor
+    // after the tooltip has flipped or slid to stay on screen.
+    middleware: [...ANCHORED, arrow({ element: arrowElement })],
     whileElementsMounted: autoUpdate,
   })
   const { delay } = useDelayGroup(context)
@@ -114,6 +125,14 @@ export function Tooltip({ label, placement = 'top', children }: TooltipProps) {
             {...getFloatingProps()}
           >
             {label}
+            {/* A triangle on the side facing the anchor, so it is clear what the tooltip belongs to. */}
+            <FloatingArrow
+              ref={setArrowElement}
+              context={context}
+              className="tooltip-arrow"
+              width={ARROW_WIDTH}
+              height={ARROW_HEIGHT}
+            />
           </div>
         </FloatingPortal>
       )}
