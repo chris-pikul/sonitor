@@ -6,7 +6,7 @@
  * symbols or matching a set of notes back to a type.
  */
 
-import { toIntervals, transpose } from './interval.ts'
+import { subtractIntervals, toIntervals, transpose } from './interval.ts'
 import type { Interval } from './interval.ts'
 import { chromaMask, formatNote, parseNote, pitchClass, rotateMask, toChroma } from './note.ts'
 import type { AccidentalStyle, Note } from './note.ts'
@@ -220,4 +220,32 @@ export function identifyChords(notes: readonly Note[]): Chord[] {
 
   // Stable sort: root position (no bass) ahead of inversions.
   return chords.sort((a, b) => Number(a.bass !== undefined) - Number(b.bass !== undefined))
+}
+
+// ---------------------------------------------------------------------------
+// Structure
+// ---------------------------------------------------------------------------
+
+/**
+ * The intervals between neighbouring tones of a chord type, stacked from the
+ * root upward: a dominant seventh is M3 m3 m3, a ninth adds M3. This is the
+ * "stack of thirds" a chord is usually explained as, and shows at a glance
+ * where it departs from one (a sus4 starts with a P4).
+ */
+export function stackedIntervals(type: ChordType): Interval[] {
+  const ascending = [...type.intervals].sort((a, b) => a.semitones - b.semitones)
+  return ascending.slice(1).map((interval, index) => subtractIntervals(interval, ascending[index]))
+}
+
+/**
+ * The inversions of a chord: the same chord over each of its other tones as
+ * the bass, in order (first inversion has the third in the bass, and so on).
+ * C major gives C/E and C/G.
+ */
+export function chordInversions(chord: Chord): Chord[] {
+  const root = { letter: chord.root.letter, alter: chord.root.alter }
+  return chord.type.intervals.slice(1).map((interval) => {
+    const tone = transpose(root, interval)
+    return { root: chord.root, type: chord.type, bass: { letter: tone.letter, alter: tone.alter } }
+  })
 }

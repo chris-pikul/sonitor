@@ -42,8 +42,10 @@ function publish(): void {
 /**
  * Presses a note for `source`. `velocity` runs from 0 to 1; inputs that
  * cannot sense it leave it out and get the velocity from the settings.
+ * `pick` is false for notes the app plays by itself (auditioning a chord),
+ * which must not count as the user picking notes in selecting mode.
  */
-export function noteOn(midi: number, source: string, velocity = settings.get().velocity): void {
+export function noteOn(midi: number, source: string, velocity = settings.get().velocity, pick = true): void {
   if (!Number.isInteger(midi) || midi < 0 || midi >= MIDI_NOTES) return
   const sources = holders.get(midi) ?? new Set()
   sources.add(source)
@@ -55,7 +57,7 @@ export function noteOn(midi: number, source: string, velocity = settings.get().v
   session.set({ held: heldNotes(), lastNote: midi })
   // In selecting mode a press also picks (or unpicks) the note. Doing it here
   // means the pointer, the computer keyboard, and MIDI all work the same way.
-  if (session.get().selecting) toggleSelection(midi % OCTAVE)
+  if (pick && session.get().selecting) toggleSelection(midi % OCTAVE)
 }
 
 /** Lets go of a note for `source`. The sound stops once no input holds it. */

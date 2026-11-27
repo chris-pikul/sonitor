@@ -17,7 +17,9 @@ import { startNote, stopAllNotes, stopNote } from '../audio/engine.ts'
 import { SAMPLE_NOTES, findInstrument, nearestSample, sampleFile } from '../audio/instruments.ts'
 import { createStore } from '../lib/store.ts'
 import { session } from '../state/session.ts'
-import { JUST_INTONATION, formatScale } from '../theory/index.ts'
+import { ICONS } from '../components/icons.ts'
+import { CHORD_TYPES, JUST_INTONATION, formatNote, formatScale } from '../theory/index.ts'
+import { searchChords } from '../widgets/chords/search.ts'
 import { findKeys } from '../widgets/finder/search.ts'
 import type { FinderScope } from '../widgets/finder/search.ts'
 import { DOUBLE_MARKED_FRETS, MARKED_FRETS, fretboardHeight, layoutFretboard } from '../widgets/instrument/fretboardLayout.ts'
@@ -348,3 +350,45 @@ describe('fretboard layout', () => {
     expect(DOUBLE_MARKED_FRETS).toEqual([12, 24])
   })
 })
+
+describe('chord search', () => {
+  const names = (text: string) => searchChords(text).types.map((type) => type.name)
+
+  it('lists every chord type when nothing is typed', () => {
+    expect(names('')).toHaveLength(CHORD_TYPES.length)
+  })
+
+  it('reads a full chord symbol, root and bass included', () => {
+    const search = searchChords('F#m7b5/A')
+    expect(search.types.map((type) => type.name)).toEqual(['half-diminished seventh'])
+    expect(search.root && formatNote(search.root)).toBe('F#')
+    expect(search.bass && formatNote(search.bass)).toBe('A')
+    expect(names('Bb6/9')).toEqual(['six-nine'])
+  })
+
+  it('reads a symbol without a root, exact match first', () => {
+    expect(names('m7b5')[0]).toBe('half-diminished seventh')
+    expect(names('m7')[0]).toBe('minor seventh')
+    expect(names('m7')).toContain('half-diminished seventh') // m7b5 starts with m7, so it follows
+    expect(names('°7')[0]).toBe('diminished seventh')
+  })
+
+  it('finds chords by words from their names, ignoring case and hyphens', () => {
+    expect(names('half diminished')).toEqual(['half-diminished seventh'])
+    expect(names('Minor Major')).toEqual(['minor-major seventh'])
+    expect(names('sharp eleven')).toEqual(['dominant seventh sharp eleven', 'major seventh sharp eleven'])
+    expect(names('dominant ninth')).toEqual(['dominant ninth'])
+    expect(names('zzz')).toEqual([])
+  })
+})
+
+describe('icons', () => {
+  it('are all drawn in the 960 unit Material Symbols square', () => {
+    // Older Material Icons files use a 24 unit square; one of those would render as a speck.
+    for (const [name, path] of Object.entries(ICONS)) {
+      const numbers = path.match(/-?\d+(\.\d+)?/g)!.map(Number)
+      expect(Math.max(...numbers.map(Math.abs)), name).toBeGreaterThan(100)
+    }
+  })
+})
+

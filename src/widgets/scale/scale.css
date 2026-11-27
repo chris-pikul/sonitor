@@ -1,0 +1,62 @@
+/* The scale panel's chord list. */
+
+.chord-sizes {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/*
+ * The chord table. Rows are the click targets: hover shows which, and the
+ * row marked on the instruments is outlined in the select colour.
+ */
+.chord-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.chord-table th {
+  padding: 0 var(--space-1) var(--space-1);
+  color: var(--gray-4);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.chord-table td {
+  height: var(--space-4);
+  padding: 0 var(--space-1);
+  border-top: var(--stroke) solid var(--gray-2);
+  color: var(--gray-5);
+  white-space: nowrap;
+}
+
+.chord-table tbody tr {
+  cursor: pointer;
+  outline: none;
+}
+
+.chord-table tbody tr:hover td,
+.chord-table tbody tr:focus-visible td {
+  background: var(--gray-1);
+  color: var(--gray-6);
+}
+
+.chord-table tbody tr.is-marked td {
+  background: var(--gray-1);
+  color: var(--gray-6);
+  /* Solid lines above and below the row, drawn as unblurred inset edges (table rows cannot take borders). */
+  box-shadow:
+    inset 0 var(--stroke-bold) 0 var(--intent-select-5),
+    inset 0 calc(-1 * var(--stroke-bold)) 0 var(--intent-select-5);
+}
+
+.chord-table .chord-symbol {
+  color: var(--gray-6);
+}
+
+.chord-table tr.is-unnamed td {
+  color: var(--gray-3);
+  cursor: default;
+}

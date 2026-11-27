@@ -248,3 +248,13 @@ export function findScales(notes: readonly Note[], types: readonly ScaleType[] =
   }
   return found
 }
+
+/**
+ * The gaps between neighbouring notes of a scale type, in semitones, ending
+ * with the gap from the last note back up to the octave. The major scale is
+ * 2 2 1 2 2 2 1, written W W H W W W H.
+ */
+export function scaleSteps(type: ScaleType): number[] {
+  const semitones = type.intervals.map((interval) => interval.semitones)
+  return semitones.map((value, index) => (semitones[index + 1] ?? OCTAVE) - value)
+}

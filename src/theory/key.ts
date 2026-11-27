@@ -120,3 +120,11 @@ export function diatonicChords(scale: Scale, size = 3): (Chord | undefined)[] {
     return type && { root, type }
   })
 }
+
+/** Writes a key signature for people: "no sharps or flats", "1 sharp", "3 flats". */
+export function formatKeySignature(signature: number): string {
+  if (signature === 0) return 'no sharps or flats'
+  const count = Math.abs(signature)
+  const kind = signature > 0 ? 'sharp' : 'flat'
+  return `${count} ${kind}${count === 1 ? '' : 's'}`
+}

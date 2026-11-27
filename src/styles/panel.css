@@ -1,0 +1,224 @@
+/*
+ * Work-area panels (components/Panel.tsx) and the pieces widgets build inside
+ * them: captioned sections, note cells, chips, and facts.
+ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--stroke) solid var(--gray-2);
+  background: var(--gray-0);
+}
+
+.panel-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  height: var(--space-5);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border-bottom: var(--stroke) solid var(--gray-2);
+}
+
+.panel-title {
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.panel-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+.panel-empty {
+  margin: 0;
+  color: var(--gray-4);
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* The same tiny caption as a panel group's. */
+.panel-section-label {
+  color: var(--gray-4);
+  font-size: 8px;
+  line-height: var(--space-1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* A headline value, such as a scale or chord name. */
+.panel-headline {
+  margin: 0;
+  color: var(--gray-6);
+  font-size: 24px;
+  line-height: var(--space-4);
+}
+
+.panel-subline {
+  margin: 0;
+  color: var(--gray-4);
+}
+
+/*
+ * Facts: a caption column and a value column. Values are content, so they
+ * keep their case (flats stay lower-case "b").
+ */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--gray-4);
+  font-size: 12px;
+  line-height: var(--space-3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--gray-6);
+  line-height: var(--space-3);
+}
+
+/*
+ * Note cells: a row of tiles, one per note, each a button that plays it.
+ * The note name on top, then what it is relative to the root or tonic.
+ */
+.note-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--grid) * 7);
+  height: calc(var(--grid) * 8);
+  padding: 0;
+  border: var(--stroke) solid var(--gray-2);
+  border-radius: 0;
+  background: var(--gray-1);
+  color: var(--gray-6);
+  cursor: pointer;
+}
+
+.note-cell:hover {
+  border-color: var(--gray-4);
+}
+
+.note-cell-name {
+  font-size: 20px;
+  line-height: var(--space-3);
+}
+
+.note-cell-degree {
+  color: var(--gray-5);
+  font-size: 12px;
+  line-height: var(--space-2);
+}
+
+.note-cell-detail {
+  color: var(--gray-4);
+  font-size: 10px;
+  line-height: var(--space-2);
+}
+
+/* The first cell (tonic or root) is marked like the tonic on the keys. */
+.note-cell.is-root {
+  border-color: var(--gray-5);
+}
+
+/* Chips: small buttons that jump somewhere, such as a related scale. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  height: var(--space-3);
+  padding: 0 var(--space-1);
+  border: var(--stroke) solid var(--gray-3);
+  border-radius: 0;
+  background: var(--gray-0);
+  color: var(--gray-5);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--gray-5);
+  color: var(--gray-6);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--intent-select-5);
+  color: var(--intent-select-6);
+}
+
+/*
+ * The roman numeral label used beside chords: dark bold text on a light
+ * block, the same as the chord readout's in the instrument panel.
+ */
+.numeral {
+  display: inline-block;
+  min-width: calc(var(--grid) * 5);
+  padding: 2px calc(var(--grid) / 2);
+  background: var(--gray-4);
+  color: var(--gray-0);
+  font-weight: 700;
+  font-synthesis: weight;
+  text-align: center;
+}
+
+/* A one-line text field, for searching. */
+.text-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--space-4);
+  margin: 0;
+  padding: 0 var(--space-1);
+  border: var(--stroke) solid var(--gray-3);
+  border-radius: 0;
+  background: var(--gray-0);
+  color: var(--gray-6);
+  font: inherit;
+}
+
+.text-input::placeholder {
+  color: var(--gray-3);
+}
+
+.text-input:hover {
+  border-color: var(--gray-5);
+}

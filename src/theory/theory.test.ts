@@ -19,6 +19,7 @@ import {
   SCALE_TYPES,
   STANDARD_TUNING,
   centsBetween,
+  chordInversions,
   chordNotes,
   chordToRoman,
   chromaMask,
@@ -43,6 +44,7 @@ import {
   formatChord,
   formatDegree,
   formatInterval,
+  formatKeySignature,
   formatNote,
   formatRoman,
   formatScale,
@@ -63,9 +65,11 @@ import {
   resolveProgression,
   scaleModes,
   scaleNotes,
+  scaleSteps,
   simplifyInterval,
   spellInScale,
   spellMidi,
+  stackedIntervals,
   toChord,
   toChroma,
   toFifths,
@@ -82,6 +86,9 @@ import type { Chord, Note } from './index.ts'
 
 /** Formats a list of notes as one string. */
 const names = (notes: readonly Note[]) => notes.map((note) => formatNote(note)).join(' ')
+
+/** Formats chords as one string. */
+const toChordList = (chords: readonly Chord[]) => chords.map((chord) => formatChord(chord)).join(' ')
 
 /** Parses a space separated list of notes. */
 const notes = (text: string) => text.split(' ').map(toNote)
@@ -233,6 +240,14 @@ describe('scale', () => {
     expect(spell('C whole tone')).toBe('C D E F# G# Bb')
   })
 
+  it('measures the steps between scale notes, closing the octave', () => {
+    const steps = (name: string) => scaleSteps(toScaleType(name)).join(' ')
+    expect(steps('major')).toBe('2 2 1 2 2 2 1')
+    expect(steps('harmonic minor')).toBe('2 1 2 2 1 3 1')
+    expect(steps('minor pentatonic')).toBe('3 2 2 3 2')
+    expect(steps('whole tone')).toBe('2 2 2 2 2 2')
+  })
+
   it('derives modes by rotation', () => {
     expect(spell('D dorian')).toBe('D E F G A B C')
     expect(spell('C dorian')).toBe('C D Eb F G A Bb')
@@ -368,6 +383,22 @@ describe('chord', () => {
     for (const type of CHORD_TYPES) for (const symbol of type.symbols) expect(findChordType(symbol)).toBe(type)
   })
 
+  it('explains chords as stacked intervals', () => {
+    const stack = (symbol: string) => stackedIntervals(toChord(`C${symbol}`).type).map(formatInterval).join(' ')
+    expect(stack('7')).toBe('M3 m3 m3')
+    expect(stack('m7b5')).toBe('m3 m3 M3')
+    expect(stack('dim7')).toBe('m3 m3 m3')
+    expect(stack('9')).toBe('M3 m3 m3 M3')
+    expect(stack('sus4')).toBe('P4 M2')
+    expect(stack('6/9')).toBe('M3 m3 M2 P4')
+  })
+
+  it('lists inversions with each other tone in the bass', () => {
+    expect(toChordList(chordInversions(toChord('C')))).toBe('C/E C/G')
+    expect(toChordList(chordInversions(toChord('Bbmaj7')))).toBe('Bbmaj7/D Bbmaj7/F Bbmaj7/A')
+    expect(toChordList(chordInversions(toChord('F#m7b5')))).toBe('F#m7b5/A F#m7b5/C F#m7b5/E')
+  })
+
   it('identifies chords from notes', () => {
     const identify = (text: string) => symbols(identifyChords(notes(text)))
     expect(identify('C E G')).toBe('C')
@@ -399,6 +430,12 @@ describe('key', () => {
     expect(signature('B minor')).toBe(2)
     expect(signature('D dorian')).toBe(0)
     expect(signature('F lydian')).toBe(0)
+  })
+
+  it('writes key signatures for people', () => {
+    expect(formatKeySignature(0)).toBe('no sharps or flats')
+    expect(formatKeySignature(1)).toBe('1 sharp')
+    expect(formatKeySignature(-3)).toBe('3 flats')
   })
 
   it('lays out the circle of fifths', () => {
