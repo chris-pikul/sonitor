@@ -159,7 +159,6 @@ function ScaleChords({ scale }: { readonly scale: Scale }) {
           })}
         </tbody>
       </table>
-      <p className="panel-subline">Click a chord to hear it and mark it on the instruments.</p>
     </Section>
   )
 }
