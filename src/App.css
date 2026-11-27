@@ -15,7 +15,8 @@
   align-items: center;
   justify-content: space-between;
   height: var(--space-6);
-  border-bottom: var(--stroke) solid var(--gray-2);
+  /* A heavy rule: the header is a module of its own. */
+  border-bottom: var(--stroke-module) solid var(--gray-2);
 }
 
 .app-title {

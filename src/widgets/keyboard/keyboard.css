@@ -5,7 +5,8 @@
 
 .keyboard {
   flex: none;
-  border-top: var(--stroke) solid var(--gray-2);
+  /* A heavy rule: the keyboard is a module of its own, apart from the work area above. */
+  border-top: var(--stroke-module) solid var(--gray-2);
   background: var(--gray-0);
 }
 

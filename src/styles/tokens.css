@@ -47,6 +47,8 @@
 
     --stroke: 1px;
     --stroke-bold: 2px;
+    /* The heavy rule between modules (the app header, the keyboard), half a grid unit. */
+    --stroke-module: 4px;
 
     /* Spacing sits on an 8px grid: --space-N is N * 8px. */
     --grid: 8px;
