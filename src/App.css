@@ -47,29 +47,116 @@
   }
 }
 
-/* Fills the space between header and keyboard, and anchors popover tools. */
+/* Fills the space between header and instruments: the modules, then the dock at the right. */
 .app-work {
-  position: relative;
+  display: flex;
   flex: 1;
   min-height: 0;
 }
 
-/*
- * The widgets, in a grid of panels: side by side when there is room for two
- * of at least 480px each, stacked otherwise. Each panel is a size container,
- * so a widget can rearrange itself for its own width.
- */
+/* The modules' area, which also anchors popover tools such as the key finder. */
+.app-modules {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The scrolling area that holds the module columns. */
 .app-main {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--grid) * 60)), 1fr));
-  gap: var(--space-2);
-  align-content: start;
-  align-items: start;
   height: 100%;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-2) 0;
   overflow: auto;
 }
 
-.app-main > .panel {
+/*
+ * Modules in a masonry layout: as many columns of at least 480px as fit, each
+ * module placed under the one before it, at its own height, so short and tall
+ * modules pack without gaps. Modules never split across columns.
+ *
+ * The columns must not have a height of their own (the scrolling area above
+ * provides it); a multi-column box with a fixed height overflows into extra
+ * columns to the side and splits tall modules between them.
+ */
+.app-columns {
+  column-width: calc(var(--grid) * 60);
+  column-gap: var(--space-2);
+}
+
+.app-columns > * {
+  margin-bottom: var(--space-2);
+  break-inside: avoid;
+}
+
+/* Every panel is a size container, so a widget can rearrange itself for its own width. */
+.panel {
   container-type: inline-size;
+}
+
+/*
+ * The dock: a module of its own, so a heavy rule separates it from the
+ * modules. Open, it is a fixed-width column that scrolls by itself; closed,
+ * a slim strip with its name down the side.
+ */
+.dock {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: calc(var(--grid) * 60);
+  overflow-y: auto;
+  border-left: var(--stroke-module) solid var(--gray-2);
+  background: var(--gray-0);
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-3) transparent;
+}
+
+/* Inside the dock the panel needs no frame of its own. */
+.dock > .panel {
+  border: 0;
+}
+
+.dock.is-closed {
+  align-items: center;
+  gap: var(--space-1);
+  width: var(--space-5);
+  padding-top: var(--space-1);
+  overflow: hidden;
+}
+
+/* The collapsed dock's name, written down the strip. */
+.dock-label {
+  flex: 1;
+  width: 100%;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--gray-4);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+}
+
+.dock-label:hover {
+  color: var(--gray-6);
+}
+
+/*
+ * Where two columns would not fit, the open dock slides over the modules
+ * instead of squeezing them, and the strip stays put beside them.
+ */
+@media (max-width: 900px) {
+  .app-work {
+    position: relative;
+  }
+
+  .dock:not(.is-closed) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: min(100%, calc(var(--grid) * 60));
+  }
 }

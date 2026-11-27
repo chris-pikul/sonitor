@@ -5,6 +5,7 @@
 
 .panel {
   display: flex;
+  box-sizing: border-box;
   flex-direction: column;
   min-width: 0;
   border: var(--stroke) solid var(--gray-2);

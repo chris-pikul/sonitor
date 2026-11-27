@@ -42,6 +42,8 @@ export interface Settings {
   readonly octave: number
   /** Velocity from 0 to 1 for inputs that cannot sense it (pointer, computer keyboard). */
   readonly velocity: number
+  /** Whether the chord reference is pulled out from its dock at the right of the work area. */
+  readonly chordDockOpen: boolean
   /** Which instruments the instrument panel shows. */
   readonly instrumentView: InstrumentView
   /** Whether the instruments are folded away, leaving only the panel's option row. */
@@ -71,6 +73,7 @@ export const settings = createStore<Settings>({
   volume: 0.8,
   octave: 3,
   velocity: 0.8,
+  chordDockOpen: true,
   instrumentView: 'piano',
   instrumentCollapsed: false,
   guitarTuning: STANDARD_GUITAR_TUNING,

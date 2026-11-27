@@ -1,7 +1,7 @@
 import './App.css'
 import { TooltipGroup } from './components/floating.tsx'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
-import { ChordReference } from './widgets/chords/ChordReference.tsx'
+import { ChordDock } from './widgets/chords/ChordDock.tsx'
 import { ScalePanel } from './widgets/scale/ScalePanel.tsx'
 import { TuningControl } from './widgets/TuningControl.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
@@ -23,13 +23,22 @@ export default function App() {
             <KeyFinderButton />
           </div>
         </header>
-        {/* The work area. Popover tools float over it, leaving the instruments free. */}
+        {/*
+          The work area: the modules, flowing in columns, and the chord reference
+          docked at the right. Popover tools float over the modules, leaving the
+          dock and the instruments free.
+        */}
         <div className="app-work">
-          <main className="app-main">
-            <ScalePanel />
-            <ChordReference />
-          </main>
-          <KeyFinder />
+          <div className="app-modules">
+            <main className="app-main">
+              {/* The columns sit inside the scrolling area so they grow downward rather than sideways. */}
+              <div className="app-columns">
+                <ScalePanel />
+              </div>
+            </main>
+            <KeyFinder />
+          </div>
+          <ChordDock />
         </div>
         <Instrument />
       </div>

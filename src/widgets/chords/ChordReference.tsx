@@ -11,6 +11,7 @@
  */
 
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { IconButton } from '../../components/controls.tsx'
 import { Select } from '../../components/dropdown.tsx'
 import { Empty, Panel, Section } from '../../components/Panel.tsx'
@@ -163,7 +164,11 @@ function ChordDetail({ chord, scale }: { readonly chord: Chord; readonly scale: 
   )
 }
 
-export function ChordReference() {
+/**
+ * The reference itself. `controls` go in its title bar; the dock uses that for
+ * its collapse button.
+ */
+export function ChordReference({ controls }: { readonly controls?: ReactNode }) {
   const scale = useStore(session, (state) => state.scale)
   const [query, setQuery] = useState('')
   const [chosenRoot, setChosenRoot] = useState<number | undefined>(undefined)
@@ -182,7 +187,7 @@ export function ChordReference() {
   }))
 
   return (
-    <Panel title="Chords">
+    <Panel title="Chords" controls={controls}>
       <div className="chord-search">
         <input
           className="text-input"

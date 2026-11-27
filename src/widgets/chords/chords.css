@@ -13,13 +13,6 @@
   align-items: start;
 }
 
-/* On narrow panels the list goes above the detail. */
-@container (max-width: 640px) {
-  .chord-reference {
-    grid-template-columns: 1fr;
-  }
-}
-
 .chord-results {
   max-height: calc(var(--grid) * 60);
   margin: 0;
@@ -82,4 +75,19 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-1);
+}
+
+/*
+ * On narrow panels, such as in the dock, the list goes above the detail and
+ * is kept short so the detail stays in view. This comes last so it overrides
+ * the rules above.
+ */
+@container (max-width: 640px) {
+  .chord-reference {
+    grid-template-columns: 1fr;
+  }
+
+  .chord-results {
+    max-height: calc(var(--grid) * 30);
+  }
 }
