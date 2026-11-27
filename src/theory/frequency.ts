@@ -26,32 +26,78 @@ export const EQUAL_TEMPERAMENT: Temperament = Array.from({ length: OCTAVE }, (_,
 
 /** Five limit just intonation: small whole number ratios, pure thirds and fifths. */
 export const JUST_INTONATION: Temperament = [
-  1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 45 / 32, 3 / 2, 8 / 5, 5 / 3, 9 / 5, 15 / 8,
+  1,
+  16 / 15,
+  9 / 8,
+  6 / 5,
+  5 / 4,
+  4 / 3,
+  45 / 32,
+  3 / 2,
+  8 / 5,
+  5 / 3,
+  9 / 5,
+  15 / 8,
 ]
 
 /** Pythagorean tuning: every ratio is built from pure 3:2 fifths. */
 export const PYTHAGOREAN: Temperament = [
-  1, 256 / 243, 9 / 8, 32 / 27, 81 / 64, 4 / 3, 729 / 512, 3 / 2, 128 / 81, 27 / 16, 16 / 9, 243 / 128,
+  1,
+  256 / 243,
+  9 / 8,
+  32 / 27,
+  81 / 64,
+  4 / 3,
+  729 / 512,
+  3 / 2,
+  128 / 81,
+  27 / 16,
+  16 / 9,
+  243 / 128,
 ]
 
 /** A temperament with a name to show and an id to store. */
 export interface NamedTemperament {
   readonly id: string
   readonly name: string
+  /** What sets it apart, in a few words. */
+  readonly description: string
   readonly ratios: Temperament
 }
 
 /** Every temperament on offer, in menu order. The first is the default. */
 export const TEMPERAMENTS: readonly NamedTemperament[] = [
-  { id: 'equal', name: 'Equal', ratios: EQUAL_TEMPERAMENT },
-  { id: 'just', name: 'Just', ratios: JUST_INTONATION },
-  { id: 'pythagorean', name: 'Pythagorean', ratios: PYTHAGOREAN },
+  { id: 'equal', name: 'Equal', description: 'every key alike', ratios: EQUAL_TEMPERAMENT },
+  { id: 'just', name: 'Just', description: 'pure thirds and fifths', ratios: JUST_INTONATION },
+  { id: 'pythagorean', name: 'Pythagorean', description: 'pure fifths', ratios: PYTHAGOREAN },
 ]
 
 /** The temperament with the given id, or the default when the id is unknown. */
 export function findTemperament(id: string): NamedTemperament {
   return TEMPERAMENTS.find((temperament) => temperament.id === id) ?? TEMPERAMENTS[0]
 }
+
+/** A named reference pitch: a frequency for A4 that has been a standard somewhere. */
+export interface ReferencePitch {
+  readonly name: string
+  /** Frequency of A4 in Hz. */
+  readonly a4: number
+}
+
+/** Reference pitches in common or historical use, lowest first. */
+export const REFERENCE_PITCHES: readonly ReferencePitch[] = [
+  { name: 'Baroque', a4: 415 },
+  { name: 'Classical', a4: 430 },
+  { name: 'Scientific (C4 = 256 Hz)', a4: 430.54 },
+  { name: 'Verdi', a4: 432 },
+  { name: 'Concert (ISO 16)', a4: 440 },
+  { name: 'Orchestral', a4: 442 },
+  { name: 'Orchestral, bright', a4: 444 },
+]
+
+/** Lowest and highest A4 accepted as a reference, in Hz: about a fourth either side of 440. */
+export const MIN_A4 = 330
+export const MAX_A4 = 587
 
 export interface Tuning {
   /** Frequency of A4 in Hz. A4 keeps this pitch in every temperament and key. */

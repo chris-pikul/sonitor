@@ -24,6 +24,8 @@ export type ScaleDisplay = 'off' | 'dim' | 'fill'
 export interface Settings {
   /** Id of the selected instrument (see audio/instruments.ts). */
   readonly instrument: string
+  /** Frequency of A4 in Hz, the reference every note is tuned from. */
+  readonly a4: number
   /** Id of the temperament every note is tuned to (see `TEMPERAMENTS` in theory/frequency.ts). */
   readonly temperament: string
   /** Master volume from 0 to 1. */
@@ -54,6 +56,7 @@ export interface Settings {
 
 export const settings = createStore<Settings>({
   instrument: 'piano',
+  a4: 440,
   temperament: 'equal',
   volume: 0.8,
   octave: 3,

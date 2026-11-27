@@ -92,6 +92,8 @@ const NON_TEXT_INPUTS = ['range', 'checkbox', 'radio', 'button']
 /** True when the key press belongs to a control the user is typing into. */
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
+  // An open drop-down list uses letters to jump to an option.
+  if (target.closest('[role="listbox"]')) return true
   if (target instanceof HTMLInputElement) return !NON_TEXT_INPUTS.includes(target.type)
   return target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || target.isContentEditable
 }

@@ -1,0 +1,137 @@
+/*
+ * Drop-down lists (see components/dropdown.tsx): the button that opens one,
+ * and the list itself.
+ *
+ * The values in a list are content, not captions, so unlike buttons and
+ * labels they are not upper-cased: "dorian b2" must not read "DORIAN B2",
+ * where the flat would become the letter B.
+ */
+
+/* The button: an ordinary button showing the current choice, with a drawn triangle at its right. */
+.button.select-button {
+  position: relative;
+  max-width: calc(var(--grid) * 20);
+  padding-right: var(--space-3);
+  text-align: left;
+}
+
+.select-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0.05em;
+}
+
+.button.select-button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  /* A triangle made from borders: only the top border is visible. */
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+  transform: translateY(-50%);
+}
+
+/* Open: the triangle turns over and the border lights up. */
+.button.select-button[data-open='true'] {
+  border-color: var(--gray-5);
+  color: var(--gray-6);
+}
+
+.button.select-button[data-open='true']::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* The list. Its width and height limits are set in script to fit the button and the screen. */
+.dropdown-list {
+  z-index: 10;
+  min-width: calc(var(--grid) * 16);
+  overflow-y: auto;
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-1);
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-3) transparent;
+}
+
+/* Sections are divided by a hairline, like the groups on a panel. */
+.dropdown-section + .dropdown-section {
+  border-top: var(--stroke) solid var(--gray-2);
+}
+
+/* A tiny caption over a section, the same as a panel group's. */
+.dropdown-section-label {
+  padding: var(--space-1) var(--space-1) calc(var(--grid) / 2);
+  color: var(--gray-4);
+  font-size: 8px;
+  line-height: var(--space-1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/*
+ * One option: a check marker, the label, and an optional detail pushed to the
+ * right. Options are 24px tall, the height of every other control.
+ */
+.dropdown-option {
+  display: grid;
+  grid-template-columns: var(--space-1) 1fr auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-3);
+  padding: 0 var(--space-1);
+  color: var(--gray-5);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+/* The option under the pointer or the keyboard cursor. */
+.dropdown-option[data-active='true'] {
+  background: var(--gray-2);
+  color: var(--gray-6);
+}
+
+.dropdown-option[aria-disabled='true'] {
+  color: var(--gray-3);
+  cursor: default;
+}
+
+/* The chosen option: a small solid square, in the select colour, before its label. */
+.dropdown-check {
+  width: calc(var(--grid) / 2);
+  height: calc(var(--grid) / 2);
+}
+
+.dropdown-option[aria-selected='true'] .dropdown-check {
+  background: var(--intent-select-5);
+}
+
+.dropdown-option[aria-selected='true'] .dropdown-label {
+  color: var(--gray-6);
+}
+
+/* What the option means or sets, quieter than its name. */
+.dropdown-detail {
+  padding-left: var(--space-2);
+  color: var(--gray-4);
+  text-align: right;
+}
+
+/* The tuning control: number field, unit, and menu button in one tight row. */
+.tuning {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--grid) / 2);
+}
+
+.button.select-button.attached {
+  min-width: calc(var(--grid) * 13);
+}
+

@@ -149,38 +149,3 @@ export function Switch<T extends string>({ label, value, options, onChange, disa
     </Tooltip>
   )
 }
-
-interface SelectProps {
-  readonly label: string
-  readonly value: string
-  readonly options: readonly { readonly value: string; readonly label: string }[]
-  readonly onChange: (value: string) => void
-  readonly disabled?: boolean
-}
-
-/** A drop-down list. `label` is read by screen readers and shown as a tooltip. */
-export function Select({ label, value, options, onChange, disabled }: SelectProps) {
-  return (
-    <Tooltip label={label}>
-      <span className="select">
-        <select
-          aria-label={label}
-          value={value}
-          disabled={disabled}
-          onChange={(event) => {
-            onChange(event.target.value)
-            // Give focus back to the page. A focused list would swallow the
-            // letter keys that play notes (typing "A" would pick an option).
-            event.target.blur()
-          }}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </span>
-    </Tooltip>
-  )
-}

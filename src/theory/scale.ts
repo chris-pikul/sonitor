@@ -7,13 +7,7 @@
  * makes it impossible for a mode to disagree with its parent.
  */
 
-import {
-  formatInterval,
-  simplifyInterval,
-  subtractIntervals,
-  toIntervals,
-  transpose,
-} from './interval.ts'
+import { formatInterval, simplifyInterval, subtractIntervals, toIntervals, transpose } from './interval.ts'
 import type { Interval } from './interval.ts'
 import {
   OCTAVE,
@@ -33,6 +27,8 @@ import { mod, strict } from './util.ts'
 
 export interface ScaleType {
   readonly name: string
+  /** The family it is listed under, such as "Melodic minor modes". */
+  readonly family: string
   /** Other names accepted by `findScaleType`. */
   readonly aliases: readonly string[]
   /** Intervals above the tonic, ascending, starting with P1. */
@@ -50,38 +46,40 @@ export interface Scale {
 // ---------------------------------------------------------------------------
 
 /**
- * Each row is a parent scale and the names of its modes in order: the first
- * name is the parent itself, the second is the mode starting on its second
- * note, and so on. A row with fewer names than notes only defines those
- * rotations, so a scale with no commonly named modes lists a single name.
+ * Each row is a family name, a parent scale, and the names of its modes in
+ * order: the first name is the parent itself, the second is the mode starting
+ * on its second note, and so on. A row with fewer names than notes only
+ * defines those rotations, so a scale with no commonly named modes lists a
+ * single name. Rows with the same family are listed together.
  */
-const FAMILIES: readonly (readonly [intervals: string, modes: readonly string[]])[] = [
-  // The seven diatonic modes.
-  ['P1 M2 M3 P4 P5 M6 M7', ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'minor', 'locrian']],
-  // Melodic minor (ascending form) and its modes.
+const FAMILIES: readonly (readonly [family: string, intervals: string, modes: readonly string[]])[] = [
   [
+    'Diatonic modes',
+    'P1 M2 M3 P4 P5 M6 M7',
+    ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'minor', 'locrian'],
+  ],
+  [
+    'Melodic minor modes', // the ascending form
     'P1 M2 m3 P4 P5 M6 M7',
     ['melodic minor', 'dorian b2', 'lydian augmented', 'lydian dominant', 'mixolydian b6', 'locrian #2', 'altered'],
   ],
-  // Harmonic minor and its modes.
   [
+    'Harmonic minor modes',
     'P1 M2 m3 P4 P5 m6 M7',
     ['harmonic minor', 'locrian #6', 'ionian #5', 'dorian #4', 'phrygian dominant', 'lydian #2', 'ultralocrian'],
   ],
-  // Harmonic major and its modes.
   [
+    'Harmonic major modes',
     'P1 M2 M3 P4 P5 m6 M7',
     ['harmonic major', 'dorian b5', 'phrygian b4', 'lydian b3', 'mixolydian b2', 'lydian augmented #2', 'locrian bb7'],
   ],
-  // The five pentatonic modes.
-  ['P1 M2 M3 P5 M6', ['major pentatonic', 'egyptian', 'man gong', 'ritusen', 'minor pentatonic']],
-  // Scales listed on their own.
-  ['P1 m3 P4 d5 P5 m7', ['blues']],
-  ['P1 M2 m3 M3 P5 M6', ['major blues']],
-  ['P1 M2 M3 A4 A5 m7', ['whole tone']],
-  ['P1 M2 m3 P4 d5 m6 d7 M7', ['diminished']], // whole step first
-  ['P1 m2 A2 M3 A4 P5 M6 m7', ['dominant diminished']], // half step first
-  ['P1 m3 M3 P5 A5 M7', ['augmented']],
+  ['Pentatonic', 'P1 M2 M3 P5 M6', ['major pentatonic', 'egyptian', 'man gong', 'ritusen', 'minor pentatonic']],
+  ['Blues', 'P1 m3 P4 d5 P5 m7', ['blues']],
+  ['Blues', 'P1 M2 m3 M3 P5 M6', ['major blues']],
+  ['Symmetric', 'P1 M2 M3 A4 A5 m7', ['whole tone']],
+  ['Symmetric', 'P1 M2 m3 P4 d5 m6 d7 M7', ['diminished']], // whole step first
+  ['Symmetric', 'P1 m2 A2 M3 A4 P5 M6 m7', ['dominant diminished']], // half step first
+  ['Symmetric', 'P1 m3 M3 P5 A5 M7', ['augmented']],
 ]
 
 /** Extra names by scale name. */
@@ -112,10 +110,11 @@ function rotate(intervals: readonly Interval[], degree: number): Interval[] {
 }
 
 /** Every known scale type, in table order. */
-export const SCALE_TYPES: readonly ScaleType[] = FAMILIES.flatMap(([text, modes]) => {
+export const SCALE_TYPES: readonly ScaleType[] = FAMILIES.flatMap(([family, text, modes]) => {
   const parent = toIntervals(text)
   return modes.map((name, degree) => ({
     name,
+    family,
     aliases: ALIASES[name] ?? [],
     intervals: rotate(parent, degree),
   }))

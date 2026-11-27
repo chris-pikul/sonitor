@@ -8,7 +8,8 @@
  */
 
 import { useEffect, useState } from 'react'
-import { Group, IconButton, Select, Toggle } from '../../components/controls.tsx'
+import { Group, IconButton, Toggle } from '../../components/controls.tsx'
+import { Select } from '../../components/dropdown.tsx'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
 import { chromaToNote, formatNote, formatScale } from '../../theory/index.ts'
@@ -16,7 +17,12 @@ import { SCOPES, findKeys } from './search.ts'
 import type { FinderScope } from './search.ts'
 import './finder.css'
 
-const SCOPE_OPTIONS = Object.entries(SCOPES).map(([value, { label }]) => ({ value, label }))
+/** Search scopes, each showing how many scale types it covers. */
+const SCOPE_ITEMS = (Object.keys(SCOPES) as FinderScope[]).map((value) => ({
+  value,
+  label: SCOPES[value].label,
+  detail: `${SCOPES[value].types.length}`,
+}))
 
 /** Opens and closes the finder. Opening it puts the keyboard in selecting mode. */
 export function KeyFinderButton() {
@@ -59,7 +65,7 @@ export function KeyFinder() {
     <section className="finder" aria-label="Key finder">
       <header className="finder-header">
         <h2 className="finder-title">Find key</h2>
-        <Select label="Search in" value={scope} options={SCOPE_OPTIONS} onChange={(value) => setScope(value as FinderScope)} />
+        <Select label="Search in" value={scope} items={SCOPE_ITEMS} onChange={setScope} />
         <button
           type="button"
           className="button"
@@ -80,7 +86,9 @@ export function KeyFinder() {
       {selection.length > 0 && (
         <>
           <p className="finder-count">
-            {matches.length === 0 ? 'No scale here contains all of these notes.' : `${matches.length} fit. Choose one to set the scale.`}
+            {matches.length === 0
+              ? 'No scale here contains all of these notes.'
+              : `${matches.length} fit. Choose one to set the scale.`}
           </p>
           <ul className="finder-results">
             {matches.map((scale) => {

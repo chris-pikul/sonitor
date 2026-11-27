@@ -6,7 +6,8 @@
 
 import { audioState } from '../../audio/engine.ts'
 import { INSTRUMENTS } from '../../audio/instruments.ts'
-import { Group, IconButton, Select, Switch } from '../../components/controls.tsx'
+import { Group, IconButton, Switch } from '../../components/controls.tsx'
+import { Select } from '../../components/dropdown.tsx'
 import { midiState } from '../../input/midi.ts'
 import type { MidiStatus } from '../../input/midi.ts'
 import { panic } from '../../input/player.ts'
@@ -24,7 +25,14 @@ import {
 } from '../../theory/index.ts'
 import type { ScaleDisplay } from '../../state/settings.ts'
 
-const INSTRUMENT_OPTIONS = INSTRUMENTS.map(({ id, name }) => ({ value: id, label: name }))
+/** Instruments in two sections: recordings first, then oscillators. */
+const INSTRUMENT_ITEMS = (['sampled', 'synth'] as const).map((kind) => ({
+  label: kind === 'sampled' ? 'Sampled' : 'Synth',
+  options: INSTRUMENTS.filter((instrument) => instrument.kind === kind).map(({ id, name }) => ({
+    value: id,
+    label: name,
+  })),
+}))
 
 /** Positions of the scale display switch, left to right. The labels appear in its tooltip. */
 const SCALE_DISPLAY_OPTIONS: readonly { value: ScaleDisplay; label: string }[] = [
@@ -145,7 +153,7 @@ export function KeyboardHeader() {
         <Select
           label="Instrument"
           value={instrument}
-          options={INSTRUMENT_OPTIONS}
+          items={INSTRUMENT_ITEMS}
           onChange={(value) => settings.set({ instrument: value })}
         />
         {/* Only shown when there is something to say. */}
@@ -231,7 +239,7 @@ export function KeyboardHeader() {
         <Select
           label="MIDI device"
           value={boundInput}
-          options={midiOptions}
+          items={midiOptions}
           disabled={midiStatus !== 'on'}
           onChange={(value) => settings.set({ midiInput: value })}
         />

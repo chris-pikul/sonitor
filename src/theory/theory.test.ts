@@ -10,9 +10,12 @@ import {
   CHORD_TYPES,
   JUST_INTONATION,
   MAJOR,
+  MAX_A4,
+  MIN_A4,
   MINOR,
   PROGRESSIONS,
   PYTHAGOREAN,
+  REFERENCE_PITCHES,
   SCALE_TYPES,
   STANDARD_TUNING,
   centsBetween,
@@ -242,6 +245,12 @@ describe('scale', () => {
     expect(formatScale(toScale('Bb'))).toBe('Bb major')
     expect(parseScale('C nonsense')).toBeUndefined()
     expect(parseScale('H major')).toBeUndefined()
+  })
+
+  it('keeps each family together in the table', () => {
+    const families = SCALE_TYPES.map((type) => type.family)
+    const order = families.filter((family, index) => family !== families[index - 1])
+    expect(new Set(order).size).toBe(order.length)
   })
 
   it('has unique names and starts every scale on its tonic', () => {
@@ -523,6 +532,15 @@ describe('frequency', () => {
     const pythagorean = { a4: 440, temperament: PYTHAGOREAN, tonic: 9 }
     expect(noteToFrequency(toNote('E5'), pythagorean)).toBeCloseTo(660)
     expect(noteToFrequency(toNote('D4'), pythagorean)).toBeCloseTo(440 / 1.5)
+  })
+
+  it('lists reference pitches in order, all within the accepted range', () => {
+    const pitches = REFERENCE_PITCHES.map((pitch) => pitch.a4)
+    expect(pitches).toEqual([...pitches].sort((a, b) => a - b))
+    for (const a4 of pitches) expect(a4 >= MIN_A4 && a4 <= MAX_A4).toBe(true)
+    // The scientific pitch is the A4 that puts C4 on exactly 256 Hz.
+    const scientific = REFERENCE_PITCHES.find((pitch) => pitch.name.startsWith('Scientific'))!
+    expect(noteToFrequency(toNote('C4'), { ...STANDARD_TUNING, a4: scientific.a4 })).toBeCloseTo(256, 1)
   })
 
   it('names its temperaments', () => {

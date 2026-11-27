@@ -72,6 +72,8 @@ interface TooltipProps {
   /** The tooltip's text. */
   readonly label: string
   readonly placement?: Placement
+  /** Keeps the tooltip closed, for example while the control has a list of its own open. */
+  readonly disabled?: boolean
   /** The element the tooltip describes. */
   readonly children: ReactNode
 }
@@ -89,7 +91,7 @@ interface TooltipProps {
  * stylesheet lets the pointer pass through disabled controls to the span, so
  * a disabled control can still explain itself.
  */
-export function Tooltip({ label, placement = 'top', children }: TooltipProps) {
+export function Tooltip({ label, placement = 'top', disabled = false, children }: TooltipProps) {
   const [open, setOpen] = useState(false)
   // The arrow element is kept in state, so positioning re-runs once it exists.
   const [arrowElement, setArrowElement] = useState<SVGSVGElement | null>(null)
@@ -105,17 +107,18 @@ export function Tooltip({ label, placement = 'top', children }: TooltipProps) {
   })
   const { delay } = useDelayGroup(context)
   const { getReferenceProps, getFloatingProps } = useInteractions([
-    useHover(context, { delay, move: false }),
-    useFocus(context),
+    useHover(context, { delay, move: false, enabled: !disabled }),
+    useFocus(context, { enabled: !disabled }),
     useDismiss(context),
   ])
+  const shown = open && !disabled
 
   return (
     <>
       <span className="tooltip-anchor" ref={refs.setReference} {...getReferenceProps()}>
         {children}
       </span>
-      {open && (
+      {shown && (
         <FloatingPortal>
           <div
             className="tooltip"

@@ -4,17 +4,31 @@
  * richer ones (the circle of fifths, the key finder) will set the same field.
  */
 
-import { Group, Select } from '../components/controls.tsx'
+import { Group } from '../components/controls.tsx'
+import { Select } from '../components/dropdown.tsx'
+import type { DropdownSection } from '../components/dropdown.tsx'
 import { useStore } from '../lib/store.ts'
 import { session } from '../state/session.ts'
-import { OCTAVE, SCALE_TYPES, findScaleType, formatNote, spellScale, toChroma } from '../theory/index.ts'
+import { OCTAVE, SCALE_TYPES, findScaleType, formatDegree, formatNote, spellScale, toChroma } from '../theory/index.ts'
 
 /** Value of the "no scale" option. */
 const NONE = ''
 
-const TYPE_OPTIONS = [
-  { value: NONE, label: 'No scale' },
-  ...SCALE_TYPES.map((type) => ({ value: type.name, label: type.name })),
+/**
+ * Scale types grouped by family, each showing its degrees ("1 2 b3 4 5 6 b7")
+ * so the list itself explains how the scales differ. "No scale" comes first,
+ * in a section of its own.
+ */
+const TYPE_ITEMS: readonly DropdownSection<string>[] = [
+  { options: [{ value: NONE, label: 'No scale' }] },
+  ...[...new Set(SCALE_TYPES.map((type) => type.family))].map((family) => ({
+    label: family,
+    options: SCALE_TYPES.filter((type) => type.family === family).map((type) => ({
+      value: type.name,
+      label: type.name,
+      detail: type.intervals.map((interval) => formatDegree(interval)).join(' '),
+    })),
+  })),
 ]
 
 export function ScalePicker() {
@@ -23,7 +37,7 @@ export function ScalePicker() {
 
   // Tonics are offered as the twelve pitch classes, each named the way the
   // selected scale type spells it best (Db major, but C# minor).
-  const tonicOptions = Array.from({ length: OCTAVE }, (_, chroma) => ({
+  const tonicItems = Array.from({ length: OCTAVE }, (_, chroma) => ({
     value: String(chroma),
     label: scale ? formatNote(spellScale(chroma, scale.type).tonic) : '-',
   }))
@@ -39,11 +53,16 @@ export function ScalePicker() {
       <Select
         label="Tonic"
         value={String(tonic)}
-        options={tonicOptions}
+        items={tonicItems}
         disabled={!scale}
         onChange={(value) => choose(Number(value), scale?.type.name ?? NONE)}
       />
-      <Select label="Scale type" value={scale?.type.name ?? NONE} options={TYPE_OPTIONS} onChange={(value) => choose(tonic, value)} />
+      <Select
+        label="Scale type"
+        value={scale?.type.name ?? NONE}
+        items={TYPE_ITEMS}
+        onChange={(value) => choose(tonic, value)}
+      />
     </Group>
   )
 }
