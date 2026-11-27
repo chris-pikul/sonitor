@@ -19,11 +19,23 @@ import { columnCount, placeInColumns } from '../lib/masonry.ts'
 import { createStore } from '../lib/store.ts'
 import { session } from '../state/session.ts'
 import { ICONS } from '../components/icons.ts'
-import { CHORD_TYPES, JUST_INTONATION, formatNote, formatScale } from '../theory/index.ts'
+import { CHORD_TYPES, JUST_INTONATION, formatChord, formatNote, formatScale, toNote, toScale } from '../theory/index.ts'
+import {
+  harmonyScale,
+  paletteChords,
+  resolveChords,
+  storedNumerals,
+  voiceChords,
+} from '../widgets/progression/model.ts'
 import { searchChords } from '../widgets/chords/search.ts'
 import { findKeys } from '../widgets/finder/search.ts'
 import type { FinderScope } from '../widgets/finder/search.ts'
-import { DOUBLE_MARKED_FRETS, MARKED_FRETS, fretboardHeight, layoutFretboard } from '../widgets/instrument/fretboardLayout.ts'
+import {
+  DOUBLE_MARKED_FRETS,
+  MARKED_FRETS,
+  fretboardHeight,
+  layoutFretboard,
+} from '../widgets/instrument/fretboardLayout.ts'
 import { isBlackKey, keyboardRange, layoutKeys } from '../widgets/instrument/pianoLayout.ts'
 import { codeToMidi, controlKey, midiToKeyLabel } from './computerKeyboard.ts'
 import { parseMidiMessage } from './midi.ts'
@@ -133,7 +145,9 @@ describe('player', () => {
     session.set({ tuning: { a4: 440, temperament: JUST_INTONATION, tonic: 0 } })
     noteOn(60, 'a', 1)
     expect(startNote).toHaveBeenCalledWith(60, expect.closeTo(264, 6), 1)
-    session.set({ tuning: { ...session.get().tuning, temperament: Array.from({ length: 12 }, (_, i) => 2 ** (i / 12)) } })
+    session.set({
+      tuning: { ...session.get().tuning, temperament: Array.from({ length: 12 }, (_, i) => 2 ** (i / 12)) },
+    })
   })
 })
 
@@ -331,7 +345,8 @@ describe('fretboard layout', () => {
   it('has a spot for every string at every fret, sounding the right note', () => {
     const board = layoutFretboard(32 + 12 * 32, standard)
     expect(board.spots).toHaveLength(6 * 13)
-    const at = (string: number, fret: number) => board.spots.find((spot) => spot.string === string && spot.fret === fret)!
+    const at = (string: number, fret: number) =>
+      board.spots.find((spot) => spot.string === string && spot.fret === fret)!
     expect(at(0, 0).midi).toBe(40) // open low E
     expect(at(0, 5).midi).toBe(45) // same as the open A string
     expect(at(5, 12).midi).toBe(76)
@@ -422,3 +437,92 @@ describe('masonry', () => {
   })
 })
 
+describe('progression model', () => {
+  const cMajor = toScale('C major')
+
+  it('reads the stored numerals, dropping anything unreadable', () => {
+    expect(storedNumerals('I  V vi nope IV')).toEqual(['I', 'V', 'vi', 'IV'])
+    expect(storedNumerals('')).toEqual([])
+  })
+
+  it('resolves numerals in the key, so the same progression moves with it', () => {
+    const symbols = (tonic: string) =>
+      resolveChords(['ii7', 'V7', 'Imaj7'], toNote(tonic))
+        .map((entry) => formatChord(entry.chord))
+        .join(' ')
+    expect(symbols('C')).toBe('Dm7 G7 Cmaj7')
+    expect(symbols('Bb')).toBe('Cm7 F7 Bbmaj7')
+  })
+
+  it('takes chords from a seven-note scale, or major on its tonic otherwise', () => {
+    expect(formatScale(harmonyScale(toScale('D dorian')))).toBe('D dorian')
+    expect(formatScale(harmonyScale(toScale('A minor pentatonic')))).toBe('A major')
+    expect(formatScale(harmonyScale(undefined))).toBe('C major')
+  })
+
+  it('voices chords with a bass note under smoothly moving upper voices', () => {
+    const chords = resolveChords(['I', 'IV', 'V'], toNote('C')).map((entry) => entry.chord)
+    expect(voiceChords(chords, true)).toEqual([
+      [36, 60, 64, 67], // C2 | C4 E4 G4
+      [41, 60, 65, 69], // F2 | C4 F4 A4
+      [43, 59, 62, 67], // G2 | B3 D4 G4
+    ])
+    expect(voiceChords(chords, false)[1]).toEqual([41, 65, 69, 72]) // root position F
+  })
+
+  it('offers in-key, borrowed, and secondary dominant chords', () => {
+    const triads = paletteChords(cMajor, 3)
+    expect(triads.inKey.map((entry) => entry.numeral)).toEqual(['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'])
+    expect(triads.borrowed.map((entry) => entry.numeral)).toEqual(['i', 'ii°', 'bIII', 'iv', 'v', 'bVI', 'bVII'])
+    expect(triads.secondary.map((entry) => `${entry.numeral}=${entry.symbol}`)).toEqual([
+      'V7/ii=A7',
+      'V7/iii=B7',
+      'V7/IV=C7',
+      'V7/V=D7',
+      'V7/vi=E7',
+    ])
+    // In a minor key, the borrowing goes the other way.
+    const minor = paletteChords(toScale('A minor'), 3)
+    expect(minor.borrowed.map((entry) => entry.numeral)).toContain('IV')
+    expect(paletteChords(cMajor, 4).inKey[4].numeral).toBe('V7')
+  })
+})
+
+describe('sequencer', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    panic()
+    vi.clearAllMocks()
+  })
+
+  it('plays each step in turn, marks its chord, loops, and stops cleanly', async () => {
+    const { playSequence, sequenceState, stopSequence } = await import('./sequencer.ts')
+    const chords = resolveChords(['I', 'V'], toNote('C')).map((entry) => entry.chord)
+    const steps = chords.map((chord, index) => ({ chord, midis: [60 + index * 7] }))
+    let loop = true
+    playSequence({ steps: () => steps, stepMs: () => 500, loop: () => loop })
+
+    expect(sequenceState.get()).toEqual({ playing: true, step: 0 })
+    expect(session.get().held).toEqual([60])
+    expect(formatChord(session.get().chord!)).toBe('C')
+
+    vi.advanceTimersByTime(500)
+    expect(sequenceState.get().step).toBe(1)
+    expect(session.get().held).toEqual([67])
+
+    vi.advanceTimersByTime(500) // loops back
+    expect(sequenceState.get().step).toBe(0)
+
+    loop = false
+    vi.advanceTimersByTime(1000) // plays step 1, then ends
+    expect(sequenceState.get()).toEqual({ playing: false, step: undefined })
+    expect(session.get().held).toEqual([])
+    expect(session.get().chord).toBeUndefined()
+
+    playSequence({ steps: () => steps, stepMs: () => 500, loop: () => true }, 1)
+    expect(sequenceState.get().step).toBe(1)
+    stopSequence()
+    expect(session.get().held).toEqual([])
+    vi.useRealTimers()
+  })
+})

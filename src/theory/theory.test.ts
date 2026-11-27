@@ -18,6 +18,8 @@ import {
   REFERENCE_PITCHES,
   SCALE_TYPES,
   STANDARD_TUNING,
+  bassNote,
+  cadenceOf,
   centsBetween,
   chordInversions,
   chordNotes,
@@ -47,6 +49,7 @@ import {
   formatKeySignature,
   formatNote,
   formatRoman,
+  harmonicFunction,
   formatScale,
   identifyChords,
   intervalBetween,
@@ -60,6 +63,7 @@ import {
   parseChords,
   parseInterval,
   parseNote,
+  parseMixedProgression,
   parseProgression,
   parseRoman,
   parseScale,
@@ -82,6 +86,7 @@ import {
   toScale,
   toScaleType,
   transpose,
+  voiceLead,
 } from './index.ts'
 import type { Chord, Note } from './index.ts'
 
@@ -170,15 +175,23 @@ describe('interval', () => {
   })
 
   it('formats back to the same name', () => {
-    const all = 'P1 A1 d2 m2 M2 A2 d3 m3 M3 A3 d4 P4 A4 d5 P5 A5 d6 m6 M6 A6 d7 m7 M7 A7 d8 P8 m9 M9 A9 P11 A11 m13 M13 dd5 AA4 -m3 -P5'
+    const all =
+      'P1 A1 d2 m2 M2 A2 d3 m3 M3 A3 d4 P4 A4 d5 P5 A5 d6 m6 M6 A6 d7 m7 M7 A7 d8 P8 m9 M9 A9 P11 A11 m13 M13 dd5 AA4 -m3 -P5'
     for (const name of all.split(' ')) expect(formatInterval(toInterval(name))).toBe(name)
   })
 
   it('formats intervals as scale degrees', () => {
-    const degrees = (text: string) => toIntervals(text).map((interval) => formatDegree(interval)).join(' ')
+    const degrees = (text: string) =>
+      toIntervals(text)
+        .map((interval) => formatDegree(interval))
+        .join(' ')
     expect(degrees('P1 M2 M3 P4 P5 M6 M7')).toBe('1 2 3 4 5 6 7')
     expect(degrees('m2 m3 A4 d5 m6 m7 d7 M9 A11')).toBe('b2 b3 #4 b5 b6 b7 bb7 9 #11')
-    expect(toScaleType('dorian').intervals.map((interval) => formatDegree(interval)).join(' ')).toBe('1 2 b3 4 5 6 b7')
+    expect(
+      toScaleType('dorian')
+        .intervals.map((interval) => formatDegree(interval))
+        .join(' '),
+    ).toBe('1 2 b3 4 5 6 b7')
     expect(formatDegree(toInterval('m3'), 'unicode')).toBe('♭3')
   })
 
@@ -385,7 +398,10 @@ describe('chord', () => {
   })
 
   it('explains chords as stacked intervals', () => {
-    const stack = (symbol: string) => stackedIntervals(toChord(`C${symbol}`).type).map(formatInterval).join(' ')
+    const stack = (symbol: string) =>
+      stackedIntervals(toChord(`C${symbol}`).type)
+        .map(formatInterval)
+        .join(' ')
     expect(stack('7')).toBe('M3 m3 m3')
     expect(stack('m7b5')).toBe('m3 m3 M3')
     expect(stack('dim7')).toBe('m3 m3 m3')
@@ -434,14 +450,19 @@ describe('key', () => {
   })
 
   it('lists the accidentals of a key signature in written order', () => {
-    const accidentals = (signature: number) => keySignatureNotes(signature).map((note) => formatNote(note)).join(' ')
+    const accidentals = (signature: number) =>
+      keySignatureNotes(signature)
+        .map((note) => formatNote(note))
+        .join(' ')
     expect(accidentals(0)).toBe('')
     expect(accidentals(2)).toBe('F# C#')
     expect(accidentals(7)).toBe('F# C# G# D# A# E# B#')
     expect(accidentals(-3)).toBe('Bb Eb Ab')
     expect(accidentals(-7)).toBe('Bb Eb Ab Db Gb Cb Fb')
     // They agree with the notes the scale actually alters.
-    const altered = scaleNotes(toScale('E major')).filter((note) => note.alter !== 0).map((note) => formatNote(note))
+    const altered = scaleNotes(toScale('E major'))
+      .filter((note) => note.alter !== 0)
+      .map((note) => formatNote(note))
     expect(accidentals(4).split(' ').sort()).toEqual(altered.sort())
   })
 
@@ -480,8 +501,7 @@ describe('key', () => {
 
 describe('roman', () => {
   const inKey = (numeral: string, tonic: string) => formatChord(romanToChordText(numeral, tonic))
-  const romanToChordText = (numeral: string, tonic: string) =>
-    resolveProgression(numeral, toNote(tonic))[0] as Chord
+  const romanToChordText = (numeral: string, tonic: string) => resolveProgression(numeral, toNote(tonic))[0] as Chord
 
   it('resolves numerals to chords in a key', () => {
     expect(inKey('I', 'C')).toBe('C')
@@ -586,8 +606,12 @@ describe('guitar', () => {
   it('retunes strings within range, keeping flats as flats', () => {
     const standard = toGuitarTuning('E2 A2 D3 G3 B3 E4')
     expect(formatGuitarTuning(retuneString(standard, 0, -2))).toBe('D2 A2 D3 G3 B3 E4') // drop D
-    expect(formatGuitarTuning(retuneString(toGuitarTuning('Eb2 Ab2 Db3 Gb3 Bb3 Eb4'), 1, 1))).toBe('Eb2 A2 Db3 Gb3 Bb3 Eb4')
-    expect(formatGuitarTuning(retuneString(toGuitarTuning('Eb2 Ab2 Db3 Gb3 Bb3 Eb4'), 0, -1))).toBe('D2 Ab2 Db3 Gb3 Bb3 Eb4')
+    expect(formatGuitarTuning(retuneString(toGuitarTuning('Eb2 Ab2 Db3 Gb3 Bb3 Eb4'), 1, 1))).toBe(
+      'Eb2 A2 Db3 Gb3 Bb3 Eb4',
+    )
+    expect(formatGuitarTuning(retuneString(toGuitarTuning('Eb2 Ab2 Db3 Gb3 Bb3 Eb4'), 0, -1))).toBe(
+      'D2 Ab2 Db3 Gb3 Bb3 Eb4',
+    )
     const lowest = toGuitarTuning('A0 E1 A1 D2')
     expect(retuneString(lowest, 0, -1)).toBe(lowest) // below A0: refused
   })
@@ -609,6 +633,83 @@ describe('guitar', () => {
     for (const { name, notes } of GUITAR_TUNINGS) expect(parseGuitarTuning(notes), name).toBeDefined()
     expect(new Set(GUITAR_TUNINGS.map((tuning) => tuning.name)).size).toBe(GUITAR_TUNINGS.length)
     expect(STANDARD_GUITAR_TUNING).toBe('E2 A2 D3 G3 B3 E4')
+  })
+})
+
+describe('progression analysis', () => {
+  const romans = (text: string) => parseProgression(text).map((roman) => roman!)
+
+  it('reads mixed numerals and chord symbols as numerals in a key', () => {
+    const show = (text: string, tonic = 'C') =>
+      parseMixedProgression(text, toNote(tonic))
+        .map((token) => (token.roman ? formatRoman(token.roman) : `?${token.text}`))
+        .join(' ')
+    expect(show('ii7 G7 Cmaj7')).toBe('ii7 V7 Imaj7')
+    expect(show('Dm7-G7-Cmaj7')).toBe('ii7 V7 Imaj7')
+    expect(show('ii-V-I')).toBe('ii V I')
+    expect(show('C-7 F7', 'Bb')).toBe('ii7 V7') // C-7 is a chord: C minor seventh
+    expect(show('Bb Eb F', 'Bb')).toBe('I IV V')
+    expect(show('I nope V')).toBe('I ?nope V')
+  })
+
+  it('assigns harmonic functions by scale degree', () => {
+    expect(romans('I ii iii IV V vi vii° bVI bVII V7/ii').map(harmonicFunction)).toEqual([
+      'tonic',
+      'predominant',
+      'tonic',
+      'predominant',
+      'dominant',
+      'tonic',
+      'dominant',
+      'tonic',
+      'dominant',
+      'dominant',
+    ])
+  })
+
+  it('names the cadence at the end', () => {
+    expect(cadenceOf(romans('ii7 V7 Imaj7'))).toBe('authentic')
+    expect(cadenceOf(romans('IV vii° I'))).toBe('authentic')
+    expect(cadenceOf(romans('I IV I'))).toBe('plagal')
+    expect(cadenceOf(romans('I IV V vi'))).toBe('deceptive')
+    expect(cadenceOf(romans('i iv V bVI'))).toBe('deceptive')
+    expect(cadenceOf(romans('I vi ii V'))).toBe('half')
+    expect(cadenceOf(romans('I V vi IV'))).toBeUndefined()
+    expect(cadenceOf(romans('V7/V V'))).toBe('half')
+    expect(cadenceOf([])).toBeUndefined()
+  })
+
+  it('has a mode for every catalogued progression', () => {
+    expect(PROGRESSIONS.filter((progression) => progression.mode === 'minor').map((p) => p.name)).toContain(
+      'Andalusian cadence',
+    )
+  })
+})
+
+describe('voice leading', () => {
+  it('places a first chord in root position from G3 up', () => {
+    expect(voiceLead([0, 4, 7])).toEqual([60, 64, 67]) // C4 E4 G4
+    expect(voiceLead([7, 11, 2])).toEqual([55, 59, 62]) // G3 B3 D4
+  })
+
+  it('moves each voice as little as possible', () => {
+    const c = voiceLead([0, 4, 7]) // C4 E4 G4
+    expect(voiceLead([5, 9, 0], c)).toEqual([60, 65, 69]) // F/C: C4 F4 A4, two voices step up
+    expect(voiceLead([7, 11, 2], c)).toEqual([59, 62, 67]) // G/B: B3 D4 G4
+  })
+
+  it('handles chords of different sizes and keeps to its range', () => {
+    const c = voiceLead([0, 4, 7])
+    const g7 = voiceLead([7, 11, 2, 5], c)
+    expect(g7).toHaveLength(4)
+    expect(Math.min(...g7)).toBeGreaterThanOrEqual(52)
+    expect(Math.max(...g7)).toBeLessThanOrEqual(79)
+    expect(voiceLead([])).toEqual([])
+  })
+
+  it('puts the bass in the octave from C2', () => {
+    expect(bassNote(0)).toBe(36)
+    expect(bassNote(11)).toBe(47)
   })
 })
 

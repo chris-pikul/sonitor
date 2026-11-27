@@ -20,7 +20,7 @@ export function ChordDock() {
     return (
       <aside className="dock is-closed" aria-label="Chord reference (collapsed)">
         <IconButton
-          icon="dockOpen"
+          icon="left"
           label="Show the chord reference"
           onClick={() => settings.set({ chordDockOpen: true })}
         />
@@ -43,7 +43,7 @@ export function ChordDock() {
       <ChordReference
         controls={
           <IconButton
-            icon="dockClose"
+            icon="right"
             label="Hide the chord reference"
             onClick={() => settings.set({ chordDockOpen: false })}
           />

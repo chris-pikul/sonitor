@@ -42,6 +42,16 @@ export interface Settings {
   readonly octave: number
   /** Velocity from 0 to 1 for inputs that cannot sense it (pointer, computer keyboard). */
   readonly velocity: number
+  /** The progression being built, as roman numerals separated by spaces, so it follows the key. */
+  readonly progression: string
+  /** Playback tempo in beats per minute. */
+  readonly progressionBpm: number
+  /** How many beats each chord lasts in playback. */
+  readonly progressionBeats: number
+  /** Whether playback starts over at the end. */
+  readonly progressionLoop: boolean
+  /** Whether chords are voiced to move smoothly into each other, rather than all in root position. */
+  readonly progressionSmooth: boolean
   /** Whether the chord reference is pulled out from its dock at the right of the work area. */
   readonly chordDockOpen: boolean
   /** Which instruments the instrument panel shows. */
@@ -73,6 +83,11 @@ export const settings = createStore<Settings>({
   volume: 0.8,
   octave: 3,
   velocity: 0.8,
+  progression: 'I V vi IV',
+  progressionBpm: 90,
+  progressionBeats: 4,
+  progressionLoop: true,
+  progressionSmooth: true,
   chordDockOpen: true,
   instrumentView: 'piano',
   instrumentCollapsed: false,

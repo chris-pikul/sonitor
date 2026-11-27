@@ -65,12 +65,18 @@ export const ICONS = {
   /** Material Symbols `keep` (formerly `push_pin`): keep something marked on the instruments. */
   pin:
     'M620-471.54 691.54-400v60H510v220l-30 30-30-30v-220H268.46v-60L340-471.54V-760h-40v-60h360v60h-40v288.46ZM354-400h252l-46-46v-314H400v314l-46 46Zm126 0Z',
-  /** Material Symbols `chevron_left`: pull a docked panel out from the right. */
-  dockOpen:
+  /** Material Symbols `chevron_left`: towards the left, such as pulling the dock out or moving an item earlier. */
+  left:
     'M560-253.85 333.85-480 560-706.15 602.15-664l-184 184 184 184L560-253.85Z',
-  /** Material Symbols `chevron_right`: push a docked panel back to the right. */
-  dockClose:
+  /** Material Symbols `chevron_right`: towards the right, such as pushing the dock away or moving an item later. */
+  right:
     'm517.85-480-184-184L376-706.15 602.15-480 376-253.85 333.85-296l184-184Z',
+  /** Material Symbols `stop`: stop playback. */
+  stop:
+    'M320-640v320-320Zm-60 380v-440h440v440H260Zm60-60h320v-320H320v320Z',
+  /** Material Symbols `repeat`: loop playback. */
+  loop:
+    'M286.15-100 140-246.15l146.15-146.16 42.16 43.39-72.77 72.77h430.61v-160h60v219.99H255.54l72.77 72.77L286.15-100Zm-72.3-423.85v-219.99h490.61l-72.77-72.77L673.85-860 820-713.85 673.85-567.69l-42.16-43.39 72.77-72.77H273.85v160h-60Z',
   /** Material Symbols `search`: find. */
   search:
     'M781.69-136.92 530.46-388.16q-30 24.77-69 38.77-39 14-80.69 14-102.55 0-173.58-71.01-71.03-71.01-71.03-173.54 0-102.52 71.01-173.6 71.01-71.07 173.54-71.07 102.52 0 173.6 71.03 71.07 71.03 71.07 173.58 0 42.85-14.38 81.85-14.39 39-38.39 67.84l251.23 251.23-42.15 42.16ZM380.77-395.38q77.31 0 130.96-53.66 53.66-53.65 53.66-130.96t-53.66-130.96q-53.65-53.66-130.96-53.66t-130.96 53.66Q196.15-657.31 196.15-580t53.66 130.96q53.65 53.66 130.96 53.66Z',

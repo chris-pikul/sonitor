@@ -23,10 +23,15 @@ const NOTE_OCTAVE = 4
 
 let timer: ReturnType<typeof setTimeout> | undefined
 
-/** Plays MIDI notes together for a moment, cutting off anything still sounding from an earlier audition. */
-export function audition(midis: readonly number[]): void {
+/** Silences any audition still sounding. */
+export function stopAudition(): void {
   clearTimeout(timer)
   releaseSource(SOURCE)
+}
+
+/** Plays MIDI notes together for a moment, cutting off anything still sounding from an earlier audition. */
+export function audition(midis: readonly number[]): void {
+  stopAudition()
   for (const midi of midis) noteOn(midi, SOURCE, undefined, false)
   timer = setTimeout(() => releaseSource(SOURCE), HOLD_MS)
 }

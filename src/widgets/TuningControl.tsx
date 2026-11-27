@@ -9,11 +9,10 @@
  * into the session's tuning.
  */
 
-import { useState } from 'react'
 import { Group } from '../components/controls.tsx'
 import { Dropdown } from '../components/dropdown.tsx'
 import type { DropdownSection } from '../components/dropdown.tsx'
-import { Tooltip } from '../components/floating.tsx'
+import { NumberField } from '../components/NumberField.tsx'
 import { useStore } from '../lib/store.ts'
 import { settings } from '../state/settings.ts'
 import { MAX_A4, MIN_A4, REFERENCE_PITCHES, TEMPERAMENTS, findTemperament } from '../theory/index.ts'
@@ -55,54 +54,24 @@ function choose(value: string): void {
   else settings.set({ temperament: value.slice(TEMPERAMENT_PREFIX.length) })
 }
 
-/** How far the arrow keys move the reference pitch, in Hz: 1, or 0.1 with Shift. */
-const STEP = 1
-const FINE_STEP = 0.1
-
 export function TuningControl() {
   const a4 = useStore(settings, (state) => state.a4)
   const temperament = useStore(settings, (state) => state.temperament)
 
-  /*
-   * What is in the field while it is being edited. The setting only changes
-   * when the edit is committed (Enter or leaving the field), so a half-typed
-   * number such as "4" never retunes the app. `undefined` means not editing:
-   * the field shows the setting.
-   */
-  const [draft, setDraft] = useState<string | undefined>(undefined)
-
-  /** Stores a new reference pitch, kept within the accepted range and to two decimals. */
-  const commit = (hz: number) => {
-    if (Number.isFinite(hz)) settings.set({ a4: Math.round(Math.min(MAX_A4, Math.max(MIN_A4, hz)) * 100) / 100 })
-    setDraft(undefined)
-  }
-
   return (
     <Group label="Tuning">
       <div className="tuning">
-        <Tooltip label={`Reference pitch: A4 in Hz (${MIN_A4} to ${MAX_A4}). Arrow keys nudge it.`}>
-          <input
-            className="number-input"
-            type="text"
-            inputMode="decimal"
-            aria-label="Reference pitch, A4 in hertz"
-            value={draft ?? formatHz(a4)}
-            onChange={(event) => setDraft(event.target.value)}
-            onFocus={(event) => event.target.select()}
-            onBlur={() => draft !== undefined && commit(Number(draft))}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur()
-              else if (event.key === 'Escape') {
-                setDraft(undefined) // throw the edit away
-                event.currentTarget.blur()
-              } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-                event.preventDefault()
-                const step = (event.shiftKey ? FINE_STEP : STEP) * (event.key === 'ArrowUp' ? 1 : -1)
-                commit(Number(draft ?? a4) + step)
-              }
-            }}
-          />
-        </Tooltip>
+        <NumberField
+          label="Reference pitch, A4 in hertz"
+          description={`Reference pitch: A4 in Hz (${MIN_A4} to ${MAX_A4}). Arrow keys nudge it.`}
+          value={a4}
+          min={MIN_A4}
+          max={MAX_A4}
+          step={1}
+          fineStep={0.1}
+          decimals={2}
+          onChange={(value) => settings.set({ a4: value })}
+        />
         <span className="number-unit" aria-hidden="true">
           Hz
         </span>

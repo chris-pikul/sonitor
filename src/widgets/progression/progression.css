@@ -1,0 +1,144 @@
+/* The progression builder. */
+
+.progression-source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.progression-input {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--grid) / 2);
+}
+
+.text-input[aria-invalid='true'] {
+  border-color: var(--intent-negative-5);
+}
+
+.progression-problem {
+  margin: 0;
+  color: var(--intent-negative-6);
+  font-size: 12px;
+}
+
+.progression-timing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.progression-timing .number-input {
+  width: calc(var(--grid) * 6);
+}
+
+/*
+ * The chord cards, in order, wrapping onto more rows as needed. Each card is
+ * a button: click to hear the chord and select it.
+ */
+.progression-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progression-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--grid) / 2);
+  width: calc(var(--grid) * 13);
+  min-height: calc(var(--grid) * 13);
+  padding: var(--space-1);
+  border: var(--stroke) solid var(--gray-2);
+  border-radius: 0;
+  background: var(--gray-1);
+  color: var(--gray-5);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.progression-card:hover {
+  border-color: var(--gray-4);
+}
+
+.progression-card.is-selected {
+  border-color: var(--gray-6);
+}
+
+/* The chord sounding in playback: the select colour, as anything active is. */
+.progression-card.is-playing {
+  border-color: var(--intent-select-5);
+  background: var(--gray-2);
+}
+
+/* Position in the progression, in the corner. */
+.card-step {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--gray-3);
+  font-size: 10px;
+}
+
+.card-symbol {
+  color: var(--gray-6);
+  font-size: 20px;
+  line-height: var(--space-3);
+}
+
+.card-notes {
+  color: var(--gray-4);
+  font-size: 12px;
+}
+
+.card-function {
+  color: var(--gray-5);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Notes outside the key: the caution colour, since they are worth noticing. */
+.card-outside {
+  color: var(--intent-caution-6);
+  font-size: 10px;
+}
+
+.progression-selection {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-3);
+}
+
+/* The palette: groups of chips, each a numeral with its chord in the key. */
+.palette-group {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--grid) / 2);
+}
+
+.palette-label {
+  color: var(--gray-4);
+  font-size: 12px;
+}
+
+.palette-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.palette-numeral {
+  color: var(--gray-6);
+}
+
+.palette-symbol {
+  color: var(--gray-4);
+}

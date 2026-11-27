@@ -4,6 +4,7 @@ import { TooltipGroup } from './components/floating.tsx'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
 import { ChordDock } from './widgets/chords/ChordDock.tsx'
 import { CircleOfFifths } from './widgets/circle/CircleOfFifths.tsx'
+import { ProgressionPanel } from './widgets/progression/ProgressionPanel.tsx'
 import { ScalePanel } from './widgets/scale/ScalePanel.tsx'
 import { TuningControl } from './widgets/TuningControl.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
@@ -36,6 +37,7 @@ export default function App() {
               <Masonry>
                 <ScalePanel key="scale" />
                 <CircleOfFifths key="circle" />
+                <ProgressionPanel key="progression" />
               </Masonry>
             </main>
             <KeyFinder />
