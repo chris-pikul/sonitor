@@ -67,35 +67,6 @@
   overflow: auto;
 }
 
-/*
- * Modules in a masonry layout: as many columns of at least 480px as fit, each
- * module placed under the one before it, at its own height, so short and tall
- * modules pack without gaps. Modules never split across columns.
- *
- * The columns must not have a height of their own (the scrolling area above
- * provides it); a multi-column box with a fixed height overflows into extra
- * columns to the side and splits tall modules between them.
- */
-.app-columns {
-  column-width: calc(var(--grid) * 60);
-  /*
-   * Modules sit edge to edge, divided by the heavy module rule: between
-   * columns a rule exactly as wide as the gap, and under each module a
-   * bottom border of the same width.
-   */
-  column-gap: var(--stroke-module);
-  column-rule: var(--stroke-module) solid var(--gray-2);
-}
-
-.app-columns > * {
-  break-inside: avoid;
-}
-
-.app-columns > .panel {
-  border: 0;
-  border-bottom: var(--stroke-module) solid var(--gray-2);
-}
-
 /* Every panel is a size container, so a widget can rearrange itself for its own width. */
 .panel {
   container-type: inline-size;

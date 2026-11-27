@@ -1,4 +1,5 @@
 import './App.css'
+import { Masonry } from './components/Masonry.tsx'
 import { TooltipGroup } from './components/floating.tsx'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
 import { ChordDock } from './widgets/chords/ChordDock.tsx'
@@ -32,11 +33,10 @@ export default function App() {
         <div className="app-work">
           <div className="app-modules">
             <main className="app-main">
-              {/* The columns sit inside the scrolling area so they grow downward rather than sideways. */}
-              <div className="app-columns">
-                <ScalePanel />
-                <CircleOfFifths />
-              </div>
+              <Masonry>
+                <ScalePanel key="scale" />
+                <CircleOfFifths key="circle" />
+              </Masonry>
             </main>
             <KeyFinder />
           </div>

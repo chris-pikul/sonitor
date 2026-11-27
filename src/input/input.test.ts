@@ -15,6 +15,7 @@ vi.mock('../audio/engine.ts', () => ({
 
 import { startNote, stopAllNotes, stopNote } from '../audio/engine.ts'
 import { SAMPLE_NOTES, findInstrument, nearestSample, sampleFile } from '../audio/instruments.ts'
+import { columnCount, placeInColumns } from '../lib/masonry.ts'
 import { createStore } from '../lib/store.ts'
 import { session } from '../state/session.ts'
 import { ICONS } from '../components/icons.ts'
@@ -389,6 +390,35 @@ describe('icons', () => {
       const numbers = path.match(/-?\d+(\.\d+)?/g)!.map(Number)
       expect(Math.max(...numbers.map(Math.abs)), name).toBeGreaterThan(100)
     }
+  })
+})
+
+describe('masonry', () => {
+  it('fits columns of a minimum width, never more than there are items', () => {
+    expect(columnCount(1400, 480, 4, 5)).toBe(2)
+    expect(columnCount(1500, 480, 4, 5)).toBe(3)
+    expect(columnCount(1500, 480, 4, 2)).toBe(2) // only two modules: two wide columns
+    expect(columnCount(300, 480, 4, 3)).toBe(1) // always at least one
+  })
+
+  it('puts each item under the shortest column, leftmost on a tie', () => {
+    const { placements, columnHeights } = placeInColumns([300, 100, 50, 80], 2, 4)
+    expect(placements.map((p) => [p.column, p.top])).toEqual([
+      [0, 0],
+      [1, 0],
+      [1, 104],
+      [1, 158],
+    ])
+    expect(columnHeights).toEqual([300, 238])
+    expect(placements.map((p) => p.last)).toEqual([true, false, false, true])
+  })
+
+  it('stacks everything in one column', () => {
+    const { placements } = placeInColumns([10, 20], 1, 4)
+    expect(placements).toEqual([
+      { column: 0, top: 0, last: false },
+      { column: 0, top: 14, last: true },
+    ])
   })
 })
 

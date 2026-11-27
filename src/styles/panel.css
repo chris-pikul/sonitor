@@ -3,6 +3,36 @@
  * them: captioned sections, note cells, chips, and facts.
  */
 
+/*
+ * The module layout (components/Masonry.tsx). The box is at least as tall as
+ * the area showing it, so the rules between columns, and the last module in
+ * each column, reach the bottom edge however short the modules are.
+ */
+.masonry {
+  position: relative;
+  min-height: 100%;
+}
+
+.masonry-item {
+  position: absolute;
+}
+
+.masonry-rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--gray-2);
+}
+
+/* Modules are divided by the heavy rule; the last in a column runs on to the bottom instead. */
+.masonry-item > .panel {
+  border: 0;
+}
+
+.masonry-item:not([data-last='true']) > .panel {
+  border-bottom: var(--stroke-module) solid var(--gray-2);
+}
+
 .panel {
   display: flex;
   box-sizing: border-box;

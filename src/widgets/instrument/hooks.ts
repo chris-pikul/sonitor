@@ -5,7 +5,7 @@
  * these, so they always show the same thing the same way and play alike.
  */
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 import { noteOff, noteOn } from '../../input/player.ts'
 import { useStore } from '../../lib/store.ts'
@@ -26,23 +26,6 @@ import {
   toGuitarTuning,
 } from '../../theory/index.ts'
 import type { Note } from '../../theory/index.ts'
-
-/** Tracks the pixel size of an element so an SVG inside it can be drawn at 1:1. */
-export function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect
-      setSize({ width, height })
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-  return [ref, size] as const
-}
 
 /** The guitar tuning in the settings, or standard tuning if the saved text is not a valid tuning. */
 export function useGuitarTuning() {

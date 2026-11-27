@@ -18,7 +18,8 @@ import {
   layoutFretboard,
 } from './fretboardLayout.ts'
 import type { FretSpot } from './fretboardLayout.ts'
-import { useGuitarTuning, useNoteLooks, usePointerNotes, useSize } from './hooks.ts'
+import { useGuitarTuning, useNoteLooks, usePointerNotes } from './hooks.ts'
+import { useSize } from '../../lib/useSize.ts'
 
 /** Radius of a note marker: it fills most of the space between strings. */
 const MARKER_RADIUS = 9
