@@ -1,0 +1,193 @@
+/*
+ * The circle of fifths. Wedges are solid fills separated by page-coloured
+ * gaps; colour follows the app's rules: the select colour for the chosen key
+ * and for notes being played, the caution colour for the marked chord, and
+ * the grays for everything else.
+ */
+
+.circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.circle svg {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--grid) * 60);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.circle text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* Wedges. */
+.wedge {
+  cursor: pointer;
+  outline: none;
+}
+
+.wedge-shape {
+  fill: var(--gray-1);
+  stroke: var(--gray-0);
+  stroke-width: var(--stroke-bold);
+}
+
+.wedge-name {
+  fill: var(--gray-4);
+  font-size: 13px;
+}
+
+.wedge.minor .wedge-name {
+  font-size: 11px;
+}
+
+.wedge:hover .wedge-shape,
+.wedge:focus-visible .wedge-shape {
+  fill: var(--gray-2);
+}
+
+.wedge:focus-visible .wedge-shape {
+  stroke: var(--intent-select-6);
+}
+
+/* The selected key's seven chords: lifted a step, names bright, numerals shown. */
+.wedge.is-diatonic .wedge-shape {
+  fill: var(--gray-2);
+}
+
+.wedge.is-diatonic .wedge-name {
+  fill: var(--gray-6);
+}
+
+.wedge-numeral {
+  fill: var(--gray-5);
+  font-size: 9px;
+}
+
+/* The key's home position on both rings. */
+.wedge.is-home .wedge-shape {
+  fill: var(--gray-3);
+}
+
+/* The selected key itself: the select colour, dark text. */
+.wedge.is-selected .wedge-shape {
+  fill: var(--intent-select-5);
+}
+
+.wedge.is-selected .wedge-name,
+.wedge.is-selected .wedge-numeral {
+  fill: var(--gray-0);
+}
+
+/* Signatures. */
+.signature {
+  fill: var(--gray-4);
+  font-size: 9px;
+}
+
+.signature.is-home {
+  fill: var(--gray-6);
+}
+
+.signature-ring {
+  fill: none;
+  stroke: var(--gray-2);
+  stroke-width: var(--stroke);
+}
+
+/* The hub. */
+.hub {
+  fill: var(--gray-0);
+  stroke: var(--gray-2);
+  stroke-width: var(--stroke);
+}
+
+.hub-name {
+  fill: var(--gray-6);
+  font-size: 12px;
+}
+
+.hub-detail {
+  fill: var(--gray-4);
+  font-size: 9px;
+}
+
+/* Pitch ring. */
+.pitch-track {
+  fill: none;
+  stroke: var(--gray-1);
+  stroke-width: var(--stroke);
+}
+
+.pitch {
+  fill: var(--gray-1);
+  stroke: var(--gray-2);
+  stroke-width: var(--stroke);
+}
+
+.pitch.is-scale {
+  fill: var(--gray-4);
+  stroke: none;
+}
+
+.pitch.is-tonic {
+  fill: var(--gray-6);
+}
+
+.pitch.is-chord {
+  stroke: var(--intent-caution-5);
+  stroke-width: var(--stroke-bold);
+}
+
+.pitch.is-sounding {
+  fill: var(--intent-select-6);
+}
+
+/* The key to the pitch ring, under the circle. */
+.circle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--gray-4);
+  font-size: 12px;
+  list-style: none;
+}
+
+.circle-legend li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--grid) / 2);
+}
+
+.legend-mark {
+  width: var(--space-1);
+  height: var(--space-1);
+  background: var(--gray-1);
+}
+
+.legend-mark.is-scale {
+  background: var(--gray-4);
+}
+
+.legend-mark.is-tonic {
+  background: var(--gray-6);
+}
+
+.legend-mark.is-sounding {
+  background: var(--intent-select-6);
+}
+
+.legend-mark.is-chord {
+  box-sizing: border-box;
+  border: var(--stroke-bold) solid var(--intent-caution-5);
+  background: transparent;
+}

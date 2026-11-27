@@ -128,3 +128,20 @@ export function formatKeySignature(signature: number): string {
   const kind = signature > 0 ? 'sharp' : 'flat'
   return `${count} ${kind}${count === 1 ? '' : 's'}`
 }
+
+/** Line-of-fifths positions of the first sharp (F#) and the first flat (Bb). */
+const FIRST_SHARP = 6
+const FIRST_FLAT = -2
+
+/**
+ * The accidentals of a key signature, in the order they are written: sharps
+ * F# C# G# D# A# E# B#, flats Bb Eb Ab Db Gb Cb Fb. Both orders are simply
+ * walks along the line of fifths, outward from C.
+ */
+export function keySignatureNotes(signature: number): Note[] {
+  const count = Math.min(Math.abs(signature), STEPS)
+  const start = signature > 0 ? FIRST_SHARP : FIRST_FLAT
+  const direction = signature > 0 ? 1 : -1
+  return Array.from({ length: count }, (_, index) => fifthsToNote(start + direction * index))
+}
+

@@ -51,6 +51,7 @@ import {
   identifyChords,
   intervalBetween,
   keySignature,
+  keySignatureNotes,
   midiToFrequency,
   midiToNote,
   nearestMidi,
@@ -430,6 +431,18 @@ describe('key', () => {
     expect(signature('B minor')).toBe(2)
     expect(signature('D dorian')).toBe(0)
     expect(signature('F lydian')).toBe(0)
+  })
+
+  it('lists the accidentals of a key signature in written order', () => {
+    const accidentals = (signature: number) => keySignatureNotes(signature).map((note) => formatNote(note)).join(' ')
+    expect(accidentals(0)).toBe('')
+    expect(accidentals(2)).toBe('F# C#')
+    expect(accidentals(7)).toBe('F# C# G# D# A# E# B#')
+    expect(accidentals(-3)).toBe('Bb Eb Ab')
+    expect(accidentals(-7)).toBe('Bb Eb Ab Db Gb Cb Fb')
+    // They agree with the notes the scale actually alters.
+    const altered = scaleNotes(toScale('E major')).filter((note) => note.alter !== 0).map((note) => formatNote(note))
+    expect(accidentals(4).split(' ').sort()).toEqual(altered.sort())
   })
 
   it('writes key signatures for people', () => {
