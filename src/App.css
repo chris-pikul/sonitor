@@ -61,10 +61,9 @@
   min-width: 0;
 }
 
-/* The scrolling area that holds the module columns. */
+/* The scrolling area that holds the module columns, edge to edge. */
 .app-main {
   height: 100%;
-  padding: var(--space-2) var(--space-2) 0;
   overflow: auto;
 }
 
@@ -79,12 +78,22 @@
  */
 .app-columns {
   column-width: calc(var(--grid) * 60);
-  column-gap: var(--space-2);
+  /*
+   * Modules sit edge to edge, divided by the heavy module rule: between
+   * columns a rule exactly as wide as the gap, and under each module a
+   * bottom border of the same width.
+   */
+  column-gap: var(--stroke-module);
+  column-rule: var(--stroke-module) solid var(--gray-2);
 }
 
 .app-columns > * {
-  margin-bottom: var(--space-2);
   break-inside: avoid;
+}
+
+.app-columns > .panel {
+  border: 0;
+  border-bottom: var(--stroke-module) solid var(--gray-2);
 }
 
 /* Every panel is a size container, so a widget can rearrange itself for its own width. */
