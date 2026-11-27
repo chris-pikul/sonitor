@@ -48,7 +48,7 @@
 
 /* The list. Its width and height limits are set in script to fit the button and the screen. */
 .dropdown-list {
-  z-index: 10;
+  z-index: var(--layer-floating);
   min-width: calc(var(--grid) * 16);
   overflow-y: auto;
   border: var(--stroke) solid var(--gray-3);

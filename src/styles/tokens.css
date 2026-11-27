@@ -47,6 +47,14 @@
 
     --stroke: 1px;
     --stroke-bold: 2px;
+    /*
+     * Stacking order of things drawn over the page. Anything anchored to a
+     * control (drop-down lists, tooltips, popovers) goes above dialogs,
+     * because those controls can themselves be inside a dialog.
+     */
+    --layer-dialog: 10;
+    --layer-floating: 20;
+
     /* The heavy rule between modules (the app header, the keyboard), half a grid unit. */
     --stroke-module: 4px;
 

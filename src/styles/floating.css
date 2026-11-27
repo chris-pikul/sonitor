@@ -19,10 +19,10 @@
   fill: var(--gray-5);
 }
 
-/* Floating elements sit above everything in the app. */
+/* Floating elements sit above everything in the app, dialogs included (see the layer tokens). */
 .tooltip,
 .popover {
-  z-index: 10;
+  z-index: var(--layer-floating);
 }
 
 /* Inverted, like the roman numeral label: dark text on a light block, so it reads as overlay. */
@@ -48,7 +48,7 @@
  * colour (a solid tint, not a gradient) and centres the dialog in it.
  */
 .dialog-overlay {
-  z-index: 20;
+  z-index: var(--layer-dialog);
   display: grid;
   place-items: center;
   padding: var(--space-2);
