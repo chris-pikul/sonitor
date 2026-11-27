@@ -38,6 +38,8 @@ export interface Settings {
   readonly octave: number
   /** Velocity from 0 to 1 for inputs that cannot sense it (pointer, computer keyboard). */
   readonly velocity: number
+  /** Whether the piano keys are folded away, leaving only the keyboard's option row. */
+  readonly keyboardCollapsed: boolean
   /** Whether the computer keyboard plays notes. */
   readonly computerKeys: boolean
   /** Whether every key shows its note name (C keys always do). */
@@ -61,6 +63,7 @@ export const settings = createStore<Settings>({
   volume: 0.8,
   octave: 3,
   velocity: 0.8,
+  keyboardCollapsed: false,
   computerKeys: true,
   labels: false,
   scaleDisplay: 'dim',

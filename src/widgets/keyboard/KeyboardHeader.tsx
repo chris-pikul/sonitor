@@ -129,6 +129,7 @@ function FrequencyReadout() {
  * shifts and it is clear what is there to be used.
  */
 export function KeyboardHeader() {
+  const collapsed = useStore(settings, (state) => state.keyboardCollapsed)
   const { instrument, volume, octave, labels, scaleDisplay, degrees, computerKeys, midi, midiInput } = useStore(
     settings,
     (state) => state,
@@ -147,7 +148,15 @@ export function KeyboardHeader() {
 
   return (
     <div className="keyboard-header" role="toolbar" aria-label="Keyboard options">
-      <h2 className="keyboard-title">Keyboard</h2>
+      {/* The title and the button that folds the keys away sit together, like a panel's name plate. */}
+      <div className="keyboard-title-bar">
+        <h2 className="keyboard-title">Keyboard</h2>
+        <IconButton
+          icon={collapsed ? 'expand' : 'collapse'}
+          label={collapsed ? 'Show the piano keys' : 'Hide the piano keys'}
+          onClick={() => settings.set({ keyboardCollapsed: !collapsed })}
+        />
+      </div>
 
       <Group label="Sound">
         <Select
