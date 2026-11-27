@@ -12,6 +12,7 @@
  *   roman        roman numeral chords
  *   progression  progression catalog and input parsing
  *   frequency    tunings, temperaments, and Hz
+ *   guitar       guitar string tunings and fret positions
  *
  * Naming used throughout:
  *   parseX(text)   lenient: returns undefined for text that is not an X
@@ -28,3 +29,4 @@ export * from './key.ts'
 export * from './roman.ts'
 export * from './progression.ts'
 export * from './frequency.ts'
+export * from './guitar.ts'

@@ -109,7 +109,9 @@ export function Tooltip({ label, placement = 'top', disabled = false, children }
   const { getReferenceProps, getFloatingProps } = useInteractions([
     useHover(context, { delay, move: false, enabled: !disabled }),
     useFocus(context, { enabled: !disabled }),
-    useDismiss(context),
+    // Escape hides the tooltip but carries on, so the same press also closes
+    // the dialog or popover the tooltip's control sits in.
+    useDismiss(context, { bubbles: true }),
   ])
   const shown = open && !disabled
 

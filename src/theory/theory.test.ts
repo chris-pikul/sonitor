@@ -30,6 +30,16 @@ import {
   findScaleType,
   findScales,
   findTemperament,
+  fretMidi,
+  formatGuitarTuning,
+  formatTuningName,
+  GUITAR_TUNINGS,
+  parseGuitarTuning,
+  STANDARD_GUITAR_TUNING,
+  toGuitarTuning,
+  addString,
+  removeString,
+  retuneString,
   formatChord,
   formatDegree,
   formatInterval,
@@ -500,6 +510,55 @@ describe('progression', () => {
     expect(symbols(resolveProgression(find('Axis'), toNote('G')))).toBe('G D Em C')
     expect(symbols(resolveProgression(find('Andalusian cadence'), toNote('A')))).toBe('Am G F E')
     expect(symbols(resolveProgression(find('Minor ii-V-i'), toNote('C')))).toBe('Dm7b5 G7 Cm7')
+  })
+})
+
+describe('guitar', () => {
+  it('reads and writes tunings, lowest string first', () => {
+    const standard = toGuitarTuning('E2 A2 D3 G3 B3 E4')
+    expect(standard.map(toMidi)).toEqual([40, 45, 50, 55, 59, 64])
+    expect(formatGuitarTuning(standard)).toBe('E2 A2 D3 G3 B3 E4')
+    expect(formatTuningName(standard)).toBe('E A D G B E')
+  })
+
+  it('rejects tunings without octaves or with too few or too many strings', () => {
+    for (const text of ['E A D G B E', 'E2 A2 D3', 'E2 A2 D3 G3 B3 E4 A4 D5 G5 C6', 'E2 nope D3 G3', '']) {
+      expect(parseGuitarTuning(text)).toBeUndefined()
+    }
+  })
+
+  it('finds the note at a fret', () => {
+    expect(fretMidi(toNote('E2'), 0)).toBe(40)
+    expect(fretMidi(toNote('E2'), 5)).toBe(45) // the next string up, in standard tuning
+    expect(fretMidi(toNote('B3'), 12)).toBe(71)
+  })
+
+  it('retunes strings within range, keeping flats as flats', () => {
+    const standard = toGuitarTuning('E2 A2 D3 G3 B3 E4')
+    expect(formatGuitarTuning(retuneString(standard, 0, -2))).toBe('D2 A2 D3 G3 B3 E4') // drop D
+    expect(formatGuitarTuning(retuneString(toGuitarTuning('Eb2 Ab2 Db3 Gb3 Bb3 Eb4'), 1, 1))).toBe('Eb2 A2 Db3 Gb3 Bb3 Eb4')
+    expect(formatGuitarTuning(retuneString(toGuitarTuning('Eb2 Ab2 Db3 Gb3 Bb3 Eb4'), 0, -1))).toBe('D2 Ab2 Db3 Gb3 Bb3 Eb4')
+    const lowest = toGuitarTuning('A0 E1 A1 D2')
+    expect(retuneString(lowest, 0, -1)).toBe(lowest) // below A0: refused
+  })
+
+  it('adds a string a fourth below, or above when there is no room below', () => {
+    expect(formatGuitarTuning(addString(toGuitarTuning('E2 A2 D3 G3 B3 E4')))).toBe('B1 E2 A2 D3 G3 B3 E4')
+    expect(formatGuitarTuning(addString(toGuitarTuning('B0 E1 A1 D2')))).toBe('B0 E1 A1 D2 G2')
+    const full = toGuitarTuning('C#1 F#1 B1 E2 A2 D3 G3 B3 E4')
+    expect(addString(full)).toBe(full) // nine strings is the limit
+  })
+
+  it('removes the lowest string, down to four', () => {
+    expect(formatGuitarTuning(removeString(toGuitarTuning('B1 E2 A2 D3 G3 B3 E4')))).toBe('E2 A2 D3 G3 B3 E4')
+    const bass = toGuitarTuning('E1 A1 D2 G2')
+    expect(removeString(bass)).toBe(bass)
+  })
+
+  it('has valid, uniquely named presets', () => {
+    for (const { name, notes } of GUITAR_TUNINGS) expect(parseGuitarTuning(notes), name).toBeDefined()
+    expect(new Set(GUITAR_TUNINGS.map((tuning) => tuning.name)).size).toBe(GUITAR_TUNINGS.length)
+    expect(STANDARD_GUITAR_TUNING).toBe('E2 A2 D3 G3 B3 E4')
   })
 })
 

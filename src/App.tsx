@@ -3,11 +3,11 @@ import { TooltipGroup } from './components/floating.tsx'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
 import { TuningControl } from './widgets/TuningControl.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
-import { Keyboard } from './widgets/keyboard/Keyboard.tsx'
+import { Instrument } from './widgets/instrument/Instrument.tsx'
 
 /**
  * The app shell: a header, a scrolling work area for widgets, and the
- * keyboard fixed along the bottom.
+ * instrument panel fixed along the bottom.
  */
 export default function App() {
   return (
@@ -21,12 +21,12 @@ export default function App() {
             <KeyFinderButton />
           </div>
         </header>
-        {/* The work area. Popover tools float over it, leaving the keyboard free. */}
+        {/* The work area. Popover tools float over it, leaving the instruments free. */}
         <div className="app-work">
           <main className="app-main" />
           <KeyFinder />
         </div>
-        <Keyboard />
+        <Instrument />
       </div>
     </TooltipGroup>
   )

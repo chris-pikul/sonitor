@@ -1,7 +1,7 @@
 /**
- * The keyboard's option row, arranged like a hardware front panel: captioned
- * sections for sound, volume, octave, key labels, scale display, input, and
- * the chord and frequency readouts.
+ * The instrument panel's option row, arranged like a hardware front panel: captioned
+ * sections for which instruments to show, the guitar's tuning, sound, volume,
+ * octave, labels, scale display, input, and the chord and frequency readouts.
  */
 
 import { audioState } from '../../audio/engine.ts'
@@ -23,7 +23,8 @@ import {
   midiToFrequency,
   spellInScale,
 } from '../../theory/index.ts'
-import type { ScaleDisplay } from '../../state/settings.ts'
+import type { InstrumentView, ScaleDisplay } from '../../state/settings.ts'
+import { GuitarControls } from './GuitarControls.tsx'
 
 /** Instruments in two sections: recordings first, then oscillators. */
 const INSTRUMENT_ITEMS = (['sampled', 'synth'] as const).map((kind) => ({
@@ -33,6 +34,13 @@ const INSTRUMENT_ITEMS = (['sampled', 'synth'] as const).map((kind) => ({
     label: name,
   })),
 }))
+
+/** The instruments the panel can show. */
+const VIEW_ITEMS: readonly { value: InstrumentView; label: string }[] = [
+  { value: 'piano', label: 'Piano' },
+  { value: 'guitar', label: 'Guitar' },
+  { value: 'both', label: 'Piano and guitar' },
+]
 
 /** Positions of the scale display switch, left to right. The labels appear in its tooltip. */
 const SCALE_DISPLAY_OPTIONS: readonly { value: ScaleDisplay; label: string }[] = [
@@ -128,8 +136,9 @@ function FrequencyReadout() {
  * list with MIDI off) is disabled rather than hidden, so the layout never
  * shifts and it is clear what is there to be used.
  */
-export function KeyboardHeader() {
-  const collapsed = useStore(settings, (state) => state.keyboardCollapsed)
+export function InstrumentHeader() {
+  const collapsed = useStore(settings, (state) => state.instrumentCollapsed)
+  const view = useStore(settings, (state) => state.instrumentView)
   const { instrument, volume, octave, labels, scaleDisplay, degrees, computerKeys, midi, midiInput } = useStore(
     settings,
     (state) => state,
@@ -147,16 +156,27 @@ export function KeyboardHeader() {
   const boundInput = midiOptions.some((option) => option.value === midiInput) ? midiInput : ALL_MIDI_INPUTS
 
   return (
-    <div className="keyboard-header" role="toolbar" aria-label="Keyboard options">
+    <div className="instrument-header" role="toolbar" aria-label="Instrument options">
       {/* The title and the button that folds the keys away sit together, like a panel's name plate. */}
-      <div className="keyboard-title-bar">
-        <h2 className="keyboard-title">Keyboard</h2>
+      <div className="instrument-title-bar">
+        <h2 className="instrument-title">Instrument</h2>
         <IconButton
           icon={collapsed ? 'expand' : 'collapse'}
-          label={collapsed ? 'Show the piano keys' : 'Hide the piano keys'}
-          onClick={() => settings.set({ keyboardCollapsed: !collapsed })}
+          label={collapsed ? 'Show the instruments' : 'Hide the instruments'}
+          onClick={() => settings.set({ instrumentCollapsed: !collapsed })}
         />
       </div>
+
+      <Group label="View">
+        <Select
+          label="Instruments to show"
+          value={view}
+          items={VIEW_ITEMS}
+          onChange={(value) => settings.set({ instrumentView: value })}
+        />
+      </Group>
+
+      <GuitarControls />
 
       <Group label="Sound">
         <Select

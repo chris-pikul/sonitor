@@ -1,11 +1,11 @@
 /*
- * The keyboard widget: a thin option row over the piano keys, pinned to the
+ * The instrument panel: a thin option row over the piano and guitar, pinned to the
  * bottom of the app at full width.
  */
 
-.keyboard {
+.instrument {
   flex: none;
-  /* A heavy rule: the keyboard is a module of its own, apart from the work area above. */
+  /* A heavy rule: the instrument panel is a module of its own, apart from the work area above. */
   border-top: var(--stroke-module) solid var(--gray-2);
   background: var(--gray-0);
 }
@@ -15,7 +15,7 @@
  * themselves with hairlines. It scrolls sideways rather than wrapping on
  * narrow screens.
  */
-.keyboard-header {
+.instrument-header {
   display: flex;
   align-items: center;
   height: var(--space-6);
@@ -24,18 +24,18 @@
   scrollbar-width: none;
 }
 
-.keyboard-header > * {
+.instrument-header > * {
   flex: none;
 }
 
-.keyboard-title-bar {
+.instrument-title-bar {
   display: flex;
   align-items: center;
   gap: var(--space-1);
   padding: 0 var(--space-1) 0 var(--space-2);
 }
 
-.keyboard-title {
+.instrument-title {
   color: var(--gray-4);
   font-size: 12px;
   letter-spacing: 0.2em;

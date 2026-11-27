@@ -1,0 +1,200 @@
+/*
+ * The guitar neck. Strings, frets, and the nut are drawn in the grays; note
+ * markers follow the same colour rules as the piano keys: the select colour
+ * for held and picked notes, the caution colour for chord tones, and the
+ * positive colour for the scale in its stronger display.
+ */
+
+.fretboard {
+  overflow: hidden;
+  /* Fingers on the neck play notes; they must not scroll, zoom, or select. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.fretboard svg {
+  display: block;
+  cursor: pointer;
+}
+
+/* The board itself. */
+.fret {
+  stroke: var(--gray-2);
+  stroke-width: var(--stroke);
+}
+
+.nut {
+  stroke: var(--gray-4);
+  stroke-width: var(--stroke-module);
+}
+
+.string {
+  stroke: var(--gray-3);
+  stroke-width: var(--stroke);
+}
+
+.string.wound {
+  stroke-width: var(--stroke-bold);
+}
+
+.inlay {
+  fill: var(--gray-2);
+}
+
+/* Everything drawn on the board lets the pointer through to the spot under it. */
+.fretboard text,
+.fret,
+.nut,
+.string,
+.inlay,
+.spot-marker,
+.spot-chord {
+  pointer-events: none;
+}
+
+.fretboard text {
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.open-name {
+  fill: var(--gray-4);
+}
+
+.fret-number {
+  fill: var(--gray-3);
+  font-size: 8px;
+}
+
+/* The area that answers the pointer: invisible, but still hit (a transparent fill counts). */
+.spot-area {
+  fill: transparent;
+}
+
+/*
+ * Markers. By default (note names on, nothing else to say) a quiet gray dot
+ * with the name in it.
+ *
+ * The scale rules below wrap their extra conditions in :where(), which adds
+ * nothing to a selector's weight, so they all weigh the same as the held and
+ * picked rules. Those come last and so always win, as on the piano: a held
+ * note is blue whatever the scale display.
+ */
+.spot-marker {
+  fill: var(--gray-2);
+}
+
+.spot-text {
+  fill: var(--gray-5);
+}
+
+/* In the scale, in the dim display: a lighter gray, so the scale stands out from the rest. */
+.spot.is-scale .spot-marker {
+  fill: var(--gray-4);
+}
+
+.spot.is-scale .spot-text {
+  fill: var(--gray-0);
+}
+
+/* Outside the scale, in the dim display, names stay but recede. */
+.spot.is-out .spot-marker {
+  fill: var(--gray-1);
+}
+
+.spot.is-out .spot-text {
+  fill: var(--gray-3);
+}
+
+/* In the scale, in the fill display: the positive colour, as on the piano. */
+:where(.fill-scale) .spot.is-scale .spot-marker {
+  fill: var(--intent-positive-3);
+}
+
+:where(.fill-scale) .spot.is-scale .spot-text {
+  fill: var(--gray-6);
+}
+
+/* The tonic is the lightest of the scale's markers. */
+.spot.is-scale:where(.is-tonic) .spot-marker {
+  fill: var(--gray-6);
+}
+
+:where(.fill-scale) .spot.is-scale:where(.is-tonic) .spot-marker {
+  fill: var(--intent-positive-6);
+}
+
+.spot.is-scale:where(.is-tonic) .spot-text {
+  fill: var(--gray-0);
+}
+
+/* Picked in selecting mode, then held: the same steps of the select colour as the piano uses. */
+.spot.is-selected .spot-marker {
+  fill: var(--intent-select-4);
+}
+
+.spot.is-selected .spot-text {
+  fill: var(--gray-6);
+}
+
+.spot.is-pressed .spot-marker {
+  fill: var(--intent-select-6);
+}
+
+.spot.is-pressed .spot-text {
+  fill: var(--gray-0);
+}
+
+/* Chord tones: a ring around the spot, heavier on the root. */
+.spot-chord {
+  fill: none;
+  stroke: var(--intent-caution-5);
+  stroke-width: var(--stroke-bold);
+}
+
+.spot-chord.root {
+  stroke-width: var(--stroke-module);
+}
+
+/* The custom tuning dialog: rows of a caption and a control, on the grid. */
+.tuning-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tuning-editor-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tuning-editor-label {
+  width: calc(var(--grid) * 10);
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tuning-editor-strings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tuning-editor-strings .readout {
+  width: calc(var(--grid) * 5);
+}
+
+.tuning-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-1);
+  border-top: var(--stroke) solid var(--gray-2);
+}

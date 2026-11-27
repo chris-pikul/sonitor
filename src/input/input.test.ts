@@ -20,7 +20,8 @@ import { session } from '../state/session.ts'
 import { JUST_INTONATION, formatScale } from '../theory/index.ts'
 import { findKeys } from '../widgets/finder/search.ts'
 import type { FinderScope } from '../widgets/finder/search.ts'
-import { isBlackKey, keyboardRange, layoutKeys } from '../widgets/keyboard/layout.ts'
+import { DOUBLE_MARKED_FRETS, MARKED_FRETS, fretboardHeight, layoutFretboard } from '../widgets/instrument/fretboardLayout.ts'
+import { isBlackKey, keyboardRange, layoutKeys } from '../widgets/instrument/pianoLayout.ts'
 import { codeToMidi, controlKey, midiToKeyLabel } from './computerKeyboard.ts'
 import { parseMidiMessage } from './midi.ts'
 import { noteOff, noteOn, panic, releaseSource, setSustain } from './player.ts'
@@ -312,5 +313,38 @@ describe('keyboard layout', () => {
 
     // White keys come first so black keys are drawn on top.
     expect(keys.findIndex((key) => key.black)).toBe(whites.length)
+  })
+})
+
+describe('fretboard layout', () => {
+  const standard = [40, 45, 50, 55, 59, 64] // E2 A2 D3 G3 B3 E4
+
+  it('fits as many frets as the width allows, within limits', () => {
+    expect(layoutFretboard(1440, standard).frets).toBe(24)
+    expect(layoutFretboard(32 + 12 * 32, standard).frets).toBe(12)
+    expect(layoutFretboard(100, standard).frets).toBe(5) // never fewer
+  })
+
+  it('has a spot for every string at every fret, sounding the right note', () => {
+    const board = layoutFretboard(32 + 12 * 32, standard)
+    expect(board.spots).toHaveLength(6 * 13)
+    const at = (string: number, fret: number) => board.spots.find((spot) => spot.string === string && spot.fret === fret)!
+    expect(at(0, 0).midi).toBe(40) // open low E
+    expect(at(0, 5).midi).toBe(45) // same as the open A string
+    expect(at(5, 12).midi).toBe(76)
+  })
+
+  it('puts the lowest string at the bottom and the open column left of the nut', () => {
+    const board = layoutFretboard(32 + 12 * 32, standard)
+    expect(board.stringYs[0]).toBeGreaterThan(board.stringYs[5])
+    const open = board.spots.find((spot) => spot.fret === 0)!
+    expect(open.x + open.width).toBe(board.fretXs[0])
+    expect(board.height).toBe(fretboardHeight(6))
+    expect(fretboardHeight(7)).toBeGreaterThan(fretboardHeight(6))
+  })
+
+  it('marks the usual frets, doubling the octaves', () => {
+    expect(MARKED_FRETS).toContain(12)
+    expect(DOUBLE_MARKED_FRETS).toEqual([12, 24])
   })
 })

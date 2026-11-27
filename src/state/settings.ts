@@ -4,6 +4,7 @@
  */
 
 import { createStore, persist } from '../lib/store.ts'
+import { STANDARD_GUITAR_TUNING } from '../theory/index.ts'
 
 /** Value of `midiInput` that listens to every connected controller. */
 export const ALL_MIDI_INPUTS = 'all'
@@ -12,8 +13,11 @@ export const ALL_MIDI_INPUTS = 'all'
 export const MIN_OCTAVE = 0
 export const MAX_OCTAVE = 8
 
+/** Which instruments the instrument panel shows. */
+export type InstrumentView = 'piano' | 'guitar' | 'both'
+
 /**
- * How strongly the keyboard shows the selected scale:
+ * How strongly the instruments show the selected scale:
  * - `off`: not at all.
  * - `dim`: keys outside the scale are dimmed.
  * - `fill`: keys inside the scale are filled with colour and keys outside it
@@ -38,17 +42,21 @@ export interface Settings {
   readonly octave: number
   /** Velocity from 0 to 1 for inputs that cannot sense it (pointer, computer keyboard). */
   readonly velocity: number
-  /** Whether the piano keys are folded away, leaving only the keyboard's option row. */
-  readonly keyboardCollapsed: boolean
+  /** Which instruments the instrument panel shows. */
+  readonly instrumentView: InstrumentView
+  /** Whether the instruments are folded away, leaving only the panel's option row. */
+  readonly instrumentCollapsed: boolean
+  /** Open string notes of the guitar, lowest first, as text (see theory/guitar.ts). */
+  readonly guitarTuning: string
   /** Whether the computer keyboard plays notes. */
   readonly computerKeys: boolean
   /** Whether every key shows its note name (C keys always do). */
   readonly labels: boolean
-  /** How the keyboard shows the selected scale. */
+  /** How the instruments show the selected scale. */
   readonly scaleDisplay: ScaleDisplay
   /** Whether in-scale keys show their scale degree (1, b3, #4) while a scale is selected. */
   readonly degrees: boolean
-  /** Whether the keyboard shows the frequency of the last note played. */
+  /** Whether the instrument panel shows the frequency of the last note played. */
   readonly frequency: boolean
   /** Whether MIDI input is switched on. */
   readonly midi: boolean
@@ -63,7 +71,9 @@ export const settings = createStore<Settings>({
   volume: 0.8,
   octave: 3,
   velocity: 0.8,
-  keyboardCollapsed: false,
+  instrumentView: 'piano',
+  instrumentCollapsed: false,
+  guitarTuning: STANDARD_GUITAR_TUNING,
   computerKeys: true,
   labels: false,
   scaleDisplay: 'dim',
