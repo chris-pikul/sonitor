@@ -28,8 +28,8 @@
   gap: var(--space-1);
 }
 
-.progression-timing .number-input {
-  width: calc(var(--grid) * 6);
+.progression-bpm {
+  color: var(--gray-5);
 }
 
 /*

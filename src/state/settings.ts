@@ -28,6 +28,10 @@ export type ScaleDisplay = 'off' | 'dim' | 'fill'
 export interface Settings {
   /** Id of the selected instrument (see audio/instruments.ts). */
   readonly instrument: string
+  /** The working tempo in beats per minute (quarter notes): progression playback and the timing calculator follow it. */
+  readonly bpm: number
+  /** Time signature the timing calculator measures bars in, as text: "4/4", "6/8". */
+  readonly meter: string
   /** Frequency of A4 in Hz, the reference every note is tuned from. */
   readonly a4: number
   /** Id of the temperament every note is tuned to (see `TEMPERAMENTS` in theory/frequency.ts). */
@@ -44,8 +48,6 @@ export interface Settings {
   readonly velocity: number
   /** The progression being built, as roman numerals separated by spaces, so it follows the key. */
   readonly progression: string
-  /** Playback tempo in beats per minute. */
-  readonly progressionBpm: number
   /** How many beats each chord lasts in playback. */
   readonly progressionBeats: number
   /** Whether playback starts over at the end. */
@@ -78,13 +80,14 @@ export interface Settings {
 
 export const settings = createStore<Settings>({
   instrument: 'piano',
+  bpm: 120,
+  meter: '4/4',
   a4: 440,
   temperament: 'equal',
   volume: 0.8,
   octave: 3,
   velocity: 0.8,
   progression: 'I V vi IV',
-  progressionBpm: 90,
   progressionBeats: 4,
   progressionLoop: true,
   progressionSmooth: true,
@@ -101,4 +104,20 @@ export const settings = createStore<Settings>({
   midiInput: ALL_MIDI_INPUTS,
 })
 
-persist(settings, 'sonitor.settings')
+const STORAGE_KEY = 'sonitor.settings'
+
+/*
+ * Saved settings from before the tempo moved to the header kept it as
+ * `progressionBpm`; carry it over to `bpm` once, before loading.
+ */
+try {
+  const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
+  if (saved && typeof saved === 'object' && 'progressionBpm' in saved && !('bpm' in saved)) {
+    const { progressionBpm, ...rest } = saved as Record<string, unknown>
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, bpm: progressionBpm }))
+  }
+} catch {
+  // No usable storage: nothing to carry over.
+}
+
+persist(settings, STORAGE_KEY)

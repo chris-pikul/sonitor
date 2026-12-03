@@ -316,3 +316,14 @@
   letter-spacing: 0.1em;
 }
 
+
+/* The tempo control in the header: BPM field, unit, and tap button in a row. */
+.tempo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tempo .number-input {
+  width: calc(var(--grid) * 7);
+}

@@ -1,0 +1,91 @@
+/* The timing calculator. */
+
+/* A line of controls and values, such as a number field with its unit. */
+.timing-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Secondary detail beside a value. */
+.timing-quiet {
+  color: var(--gray-4);
+}
+
+.timing-value {
+  color: var(--gray-6);
+}
+
+.timing-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+/*
+ * The tables: note names down the side, values right-aligned so the digits
+ * line up. Values in the note table are buttons that copy themselves.
+ */
+.timing-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.timing-table thead th {
+  padding: 0 var(--space-1) var(--space-1);
+  color: var(--gray-4);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.timing-table thead th:first-child {
+  text-align: left;
+}
+
+.timing-table tbody th,
+.timing-table td {
+  height: var(--space-3);
+  padding: 0 var(--space-1);
+  border-top: var(--stroke) solid var(--gray-2);
+  white-space: nowrap;
+}
+
+.timing-table tbody th {
+  color: var(--gray-5);
+  font-weight: 400;
+  text-align: left;
+}
+
+.timing-table td {
+  color: var(--gray-6);
+  text-align: right;
+}
+
+.timing-table td:has(.timing-cell) {
+  padding: 0;
+}
+
+.timing-cell {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.timing-cell:hover,
+.timing-cell:focus-visible {
+  background: var(--gray-1);
+  outline: none;
+}

@@ -20,7 +20,6 @@ import { useState } from 'react'
 import { IconButton, Toggle } from '../../components/controls.tsx'
 import { Select } from '../../components/dropdown.tsx'
 import type { DropdownSection } from '../../components/dropdown.tsx'
-import { NumberField } from '../../components/NumberField.tsx'
 import { Empty, Panel, Section } from '../../components/Panel.tsx'
 import { audition } from '../../input/audition.ts'
 import { playSequence, sequenceState, stopSequence } from '../../input/sequencer.ts'
@@ -44,10 +43,6 @@ import type { Cadence, HarmonicFunction, Scale } from '../../theory/index.ts'
 import { harmonyScale, paletteChords, resolveChords, storedNumerals, voiceChords } from './model.ts'
 import type { PaletteChord } from './model.ts'
 import './progression.css'
-
-/** Tempo limits, in beats per minute. */
-const MIN_BPM = 30
-const MAX_BPM = 240
 
 /** How long each chord lasts, in beats. */
 const LENGTHS = [
@@ -103,7 +98,7 @@ function play(from: number): void {
   playSequence(
     {
       steps: currentSteps,
-      stepMs: () => (settings.get().progressionBeats * 60_000) / settings.get().progressionBpm,
+      stepMs: () => (settings.get().progressionBeats * 60_000) / settings.get().bpm,
       loop: () => settings.get().progressionLoop,
     },
     from,
@@ -194,7 +189,7 @@ function PaletteGroup({
 
 export function ProgressionPanel() {
   const stored = useStore(settings, (state) => state.progression)
-  const bpm = useStore(settings, (state) => state.progressionBpm)
+  const bpm = useStore(settings, (state) => state.bpm)
   const beats = useStore(settings, (state) => state.progressionBeats)
   const loop = useStore(settings, (state) => state.progressionLoop)
   const smooth = useStore(settings, (state) => state.progressionSmooth)
@@ -309,19 +304,10 @@ export function ProgressionPanel() {
       <dl className="facts">
         <dt>Key</dt>
         <dd>{keyName}</dd>
-        <dt>Tempo</dt>
+        <dt>Timing</dt>
         <dd className="progression-timing">
-          <NumberField
-            label="Tempo in beats per minute"
-            description={`Tempo in BPM (${MIN_BPM} to ${MAX_BPM}). Arrow keys nudge it.`}
-            value={bpm}
-            min={MIN_BPM}
-            max={MAX_BPM}
-            step={1}
-            fineStep={1}
-            onChange={(value) => settings.set({ progressionBpm: value })}
-          />
-          <span className="number-unit">BPM</span>
+          {/* The tempo is app-wide and set in the header; shown here for reference. */}
+          <span className="progression-bpm">{bpm} BPM</span>
           <Select
             label="Length of each chord"
             value={String(beats)}

@@ -87,6 +87,27 @@ import {
   toScaleType,
   transpose,
   voiceLead,
+  METERS,
+  NOTE_VALUES,
+  barBeats,
+  beatMs,
+  beatsToMs,
+  bpmForBars,
+  bpmForMs,
+  bpmFromTaps,
+  formatClock,
+  formatMeter,
+  formatNoteValue,
+  formatNumber,
+  msToBeats,
+  msToHz,
+  msToSamples,
+  nearestNoteValue,
+  noteBeats,
+  parseMeter,
+  reverbTiming,
+  semitonesBetween,
+  shiftBpm,
 } from './index.ts'
 import type { Chord, Note } from './index.ts'
 
@@ -775,5 +796,81 @@ describe('frequency', () => {
     expect(formatNote(midiToNote(flat.midi))).toBe('C4')
     expect(flat.cents).toBeLessThan(0)
     expect(nearestMidi(432, 432)).toEqual({ midi: 69, cents: 0 })
+  })
+})
+
+describe('tempo', () => {
+  const value = (name: string) => NOTE_VALUES.find((entry) => entry.name === name)!
+  const ms = (beats: number, bpm: number) => formatNumber(beatsToMs(beats, bpm))
+
+  it('times note values at a tempo', () => {
+    expect(beatMs(120)).toBe(500)
+    expect(ms(noteBeats(value('1/4')), 120)).toBe('500')
+    expect(ms(noteBeats(value('1/8'), 'dotted'), 120)).toBe('375')
+    expect(ms(noteBeats(value('1/8'), 'triplet'), 120)).toBe('166.7')
+    expect(ms(noteBeats(value('1/1')), 90)).toBe('2666.7')
+    expect(ms(noteBeats(value('1/64')), 120)).toBe('31.3')
+  })
+
+  it('converts back from milliseconds', () => {
+    expect(msToBeats(375, 120)).toBe(0.75)
+    expect(bpmForMs(500)).toBe(120)
+    expect(bpmForMs(375, 0.75)).toBe(120)
+    expect(msToHz(250)).toBe(4)
+    expect(msToSamples(500, 48_000)).toBe(24_000)
+  })
+
+  it('names note values', () => {
+    expect(NOTE_VALUES.map((entry) => entry.name).join(' ')).toBe('1/1 1/2 1/4 1/8 1/16 1/32 1/64 1/128')
+    expect(formatNoteValue(value('1/8'), 'dotted')).toBe('1/8 dotted')
+    expect(formatNoteValue(value('1/4'))).toBe('1/4')
+  })
+
+  it('finds the nearest note value', () => {
+    const nearest = (beats: number) => {
+      const found = nearestNoteValue(beats)
+      return `${formatNoteValue(found.value, found.feel)} ${formatNumber(found.deviation * 100)}%`
+    }
+    expect(nearest(0.75)).toBe('1/8 dotted 0%')
+    expect(nearest(1 / 3)).toBe('1/8 triplet 0%')
+    expect(nearest(1.02)).toBe('1/4 2%')
+    expect(nearest(0.98)).toBe('1/4 -2%')
+  })
+
+  it('takes a tempo from taps', () => {
+    expect(bpmFromTaps([0, 500, 1000, 1500])).toBe(120)
+    expect(bpmFromTaps([1000])).toBeUndefined()
+    expect(bpmFromTaps([0, 0])).toBeUndefined()
+  })
+
+  it('measures bars in quarter notes', () => {
+    expect(METERS.map(formatMeter).join(' ')).toBe('4/4 3/4 2/4 5/4 6/8 7/8 9/8 12/8')
+    expect(barBeats(parseMeter('4/4')!)).toBe(4)
+    expect(barBeats(parseMeter('6/8')!)).toBe(3)
+    expect(barBeats(parseMeter('7/8')!)).toBe(3.5)
+    expect(parseMeter('4/3')).toBeUndefined()
+    expect(parseMeter('x')).toBeUndefined()
+    // 8 bars of 4/4 in 16 seconds.
+    expect(bpmForBars(8, parseMeter('4/4')!, 16_000)).toBe(120)
+  })
+
+  it('writes clock times', () => {
+    expect(formatClock(187_500)).toBe('3:07.500')
+    expect(formatClock(999.6)).toBe('0:01.000')
+    expect(formatClock(3_723_000)).toBe('1:02:03.000')
+  })
+
+  it('shifts tempo with pitch', () => {
+    expect(shiftBpm(120, 12)).toBe(240)
+    expect(formatNumber(shiftBpm(120, 1), 2)).toBe('127.14')
+    expect(semitonesBetween(100, 200)).toBe(12)
+    expect(formatNumber(semitonesBetween(120, 126), 2)).toBe('0.84')
+  })
+
+  it('fits a reverb inside a note', () => {
+    const fit = reverbTiming(120, 1, noteBeats(value('1/64')))
+    expect(`${formatNumber(fit.preDelayMs)} + ${formatNumber(fit.decayMs)} = ${formatNumber(fit.totalMs)}`).toBe(
+      '31.3 + 468.8 = 500',
+    )
   })
 })

@@ -6,6 +6,8 @@ import { ChordDock } from './widgets/chords/ChordDock.tsx'
 import { CircleOfFifths } from './widgets/circle/CircleOfFifths.tsx'
 import { ProgressionPanel } from './widgets/progression/ProgressionPanel.tsx'
 import { ScalePanel } from './widgets/scale/ScalePanel.tsx'
+import { TempoControl } from './widgets/TempoControl.tsx'
+import { TimingPanel } from './widgets/timing/TimingPanel.tsx'
 import { TuningControl } from './widgets/TuningControl.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
 import { Instrument } from './widgets/instrument/Instrument.tsx'
@@ -22,6 +24,7 @@ export default function App() {
           <h1 className="app-title">Sonitor</h1>
           <div className="app-tools">
             <ScalePicker />
+            <TempoControl />
             <TuningControl />
             <KeyFinderButton />
           </div>
@@ -38,6 +41,7 @@ export default function App() {
                 <ScalePanel key="scale" />
                 <CircleOfFifths key="circle" />
                 <ProgressionPanel key="progression" />
+                <TimingPanel key="timing" />
               </Masonry>
             </main>
             <KeyFinder />

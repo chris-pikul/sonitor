@@ -14,6 +14,7 @@
  *   frequency    tunings, temperaments, and Hz
  *   guitar       guitar string tunings and fret positions
  *   voicing      voice leading between chords
+ *   tempo        BPM, note lengths in milliseconds, and other timing
  *
  * Naming used throughout:
  *   parseX(text)   lenient: returns undefined for text that is not an X
@@ -32,3 +33,4 @@ export * from './progression.ts'
 export * from './frequency.ts'
 export * from './guitar.ts'
 export * from './voicing.ts'
+export * from './tempo.ts'
