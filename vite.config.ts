@@ -9,6 +9,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
+        // A fixed id keeps installed copies recognised as the same app if the
+        // start URL ever changes.
+        id: '/',
+        start_url: '/',
+        scope: '/',
         name: 'Sonitor',
         short_name: 'Sonitor',
         description: 'Songwriter and musician toolkit for music theory work.',

@@ -1,0 +1,24 @@
+// Cloudflare Workers config. Sonitor is static files only: no Worker script
+// runs, Cloudflare serves `dist/` from its edge with the rules in
+// `public/_headers`. Deployed by `.github/workflows/ci.yml` on pushes to main.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sonitor",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // There is no client-side routing, so any unknown path gets the app
+    // rather than a bare 404.
+    "not_found_handling": "single-page-application",
+  },
+  // Wrangler creates the DNS record and certificate on deploy. The
+  // sonitor.music zone must be active in the same Cloudflare account. www is
+  // not served here: a Redirect Rule in the zone sends it to the apex (see
+  // DEPLOYING.md), since a second origin would split the offline cache and
+  // saved settings.
+  "routes": [{ "pattern": "sonitor.music", "custom_domain": true }],
+  // Serve only on the real domain, so the app has a single origin (a service
+  // worker and localStorage settings are per origin).
+  "workers_dev": false,
+  "preview_urls": false,
+}

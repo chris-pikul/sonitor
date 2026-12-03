@@ -1,0 +1,27 @@
+# Response headers for the Cloudflare deployment (see wrangler.jsonc).
+# Cloudflare reads this file and does not serve it. Files without a rule
+# below get Cloudflare's default: revalidate on every load (ETag), which is
+# what the service worker, its registration script, index.html and the
+# manifest need so updates reach users promptly.
+
+# Everything is same-origin: no CDN, no API. 'unsafe-inline' for styles
+# keeps positioned elements (floating-ui, masonry) working if a style ever
+# arrives as an attribute rather than through the DOM. Web MIDI is the only
+# device feature the app uses.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Permissions-Policy: midi=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+
+# Vite and Workbox put a content hash in these file names.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/workbox-*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# Samples keep their names across releases, so cache them for a day; the
+# service worker's precache (which checks revisions) is what keeps them fresh.
+/soundfonts/*
+  Cache-Control: public, max-age=86400

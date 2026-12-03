@@ -13,6 +13,7 @@ The package manager is pnpm (`pnpm-lock.yaml`). Do not use npm or yarn; they wou
 - `pnpm typecheck`: `tsc -b`
 - `pnpm test`: run all tests once with Vitest
 - `pnpm test:watch`: Vitest in watch mode
+- `pnpm release`: build and upload `dist/` to Cloudflare by hand (CI normally does this)
 - Single test file: `pnpm vitest run src/theory/theory.test.ts`
 - Single test by name: `pnpm vitest run -t "spells chords correctly"`
 
@@ -41,6 +42,10 @@ Vite, TypeScript, React, and raw CSS. Nothing else is assumed.
 - No backend and no APIs. Everything computes client-side.
 - Raw CSS only: no Tailwind, CSS-in-JS, Sass, or component/UI libraries. The one UI dependency is `@floating-ui/react`, used only inside `src/components/floating.tsx`.
 - Must work offline (installable PWA with all assets precached) and must be fast. Treat each new runtime dependency as a cost to justify.
+
+## Deployment
+
+Published at https://sonitor.music as Cloudflare Workers static assets (no Worker script). `.github/workflows/ci.yml` runs lint, tests, and build on every PR and push, and deploys `main` with `wrangler deploy`. `wrangler.jsonc` holds the domain; `public/_headers` holds the security headers (a same-origin-only Content Security Policy) and cache rules. Setup, rollback, and limits are in `DEPLOYING.md`. Anything that would load from another origin must also be allowed in that CSP, but the tech stack rule above (no CDN, no APIs) means it should not be needed.
 
 ## Visual design rules
 

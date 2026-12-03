@@ -1,0 +1,5 @@
+# Their install scripts only download or verify native binaries that pnpm
+# already installs as optional dependencies; wrangler deploys static assets here.
+ignoredBuiltDependencies:
+  - esbuild
+  - workerd
