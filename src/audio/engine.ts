@@ -113,3 +113,78 @@ export function startAudio(): void {
     }
   })
 }
+
+/* ---------------------------------------------------------------------------
+ * Clock and clicks, for the metronome (input/metronome.ts)
+ * ------------------------------------------------------------------------ */
+
+/** The audio clock, in seconds, starting the context if needed. Clicks are scheduled against it. */
+export function audioNow(): number {
+  return ensureContext().context.currentTime
+}
+
+/** How loud and high each kind of click is: the bar's first beat, other beats, and subdivisions. */
+const CLICKS = {
+  accent: { frequency: 1760, gain: 0.9 },
+  beat: { frequency: 1320, gain: 0.6 },
+  sub: { frequency: 990, gain: 0.3 },
+} as const
+
+export type ClickKind = keyof typeof CLICKS
+
+/** Seconds a click lasts: a short blip with a fast decay, like a woodblock. */
+const CLICK_LENGTH = 0.05
+
+/** Schedules a click at a time on the audio clock, through the master volume. */
+export function scheduleClick(when: number, kind: ClickKind): void {
+  const audio = ensureContext()
+  const { frequency, gain } = CLICKS[kind]
+  const oscillator = audio.context.createOscillator()
+  const envelope = audio.context.createGain()
+  oscillator.type = 'triangle'
+  oscillator.frequency.value = frequency
+  envelope.gain.setValueAtTime(gain, when)
+  envelope.gain.exponentialRampToValueAtTime(0.001, when + CLICK_LENGTH)
+  oscillator.connect(envelope).connect(audio.master)
+  oscillator.start(when)
+  oscillator.stop(when + CLICK_LENGTH)
+}
+
+/* ---------------------------------------------------------------------------
+ * Microphone, for the tuner
+ * ------------------------------------------------------------------------ */
+
+let microphone: { stream: MediaStream; source: MediaStreamAudioSourceNode; analyser: AnalyserNode } | undefined
+
+/** Samples the tuner analyses at a time: enough for two periods of a low B on a bass. */
+const ANALYSER_SIZE = 4096
+
+/**
+ * Opens the microphone and returns an analyser to read its samples from, and
+ * the sample rate. The browser asks the user for permission the first time.
+ * Processing that would colour the pitch (echo cancelling, noise
+ * suppression, automatic gain) is turned off. The microphone is never played
+ * out loud.
+ */
+export async function openMicrophone(): Promise<{ analyser: AnalyserNode; sampleRate: number }> {
+  const audio = ensureContext()
+  if (!microphone) {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    })
+    const source = audio.context.createMediaStreamSource(stream)
+    const analyser = audio.context.createAnalyser()
+    analyser.fftSize = ANALYSER_SIZE
+    source.connect(analyser)
+    microphone = { stream, source, analyser }
+  }
+  return { analyser: microphone.analyser, sampleRate: audio.context.sampleRate }
+}
+
+/** Closes the microphone, so the browser's recording indicator goes off. */
+export function closeMicrophone(): void {
+  if (!microphone) return
+  microphone.source.disconnect()
+  for (const track of microphone.stream.getTracks()) track.stop()
+  microphone = undefined
+}

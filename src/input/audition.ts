@@ -7,7 +7,7 @@
 
 import { OCTAVE, chordNotes, toMidi } from '../theory/index.ts'
 import type { Chord, Note } from '../theory/index.ts'
-import { noteOn, releaseSource } from './player.ts'
+import { noteOff, noteOn, releaseSource } from './player.ts'
 
 /** Source name for auditioned notes (see player.ts). */
 const SOURCE = 'audition'
@@ -22,10 +22,14 @@ const CHORD_OCTAVE = 3
 const NOTE_OCTAVE = 4
 
 let timer: ReturnType<typeof setTimeout> | undefined
+/** Timers of a sequence in progress (see `auditionSequence`). */
+const steps = new Set<ReturnType<typeof setTimeout>>()
 
 /** Silences any audition still sounding. */
 export function stopAudition(): void {
   clearTimeout(timer)
+  for (const step of steps) clearTimeout(step)
+  steps.clear()
   releaseSource(SOURCE)
 }
 
@@ -34,6 +38,24 @@ export function audition(midis: readonly number[]): void {
   stopAudition()
   for (const midi of midis) noteOn(midi, SOURCE, undefined, false)
   timer = setTimeout(() => releaseSource(SOURCE), HOLD_MS)
+}
+
+/**
+ * Plays MIDI notes one after another, `stepMs` apart. As a `strum` every note
+ * keeps ringing until the end (a guitar chord, low string first); otherwise
+ * each note stops as the next starts (a scale played as a melody).
+ */
+export function auditionSequence(midis: readonly number[], stepMs: number, strum = false): void {
+  stopAudition()
+  midis.forEach((midi, index) => {
+    const step = setTimeout(() => {
+      steps.delete(step)
+      if (!strum && index > 0) noteOff(midis[index - 1], SOURCE)
+      noteOn(midi, SOURCE, undefined, false)
+    }, index * stepMs)
+    steps.add(step)
+  })
+  timer = setTimeout(() => releaseSource(SOURCE), midis.length * stepMs + (strum ? HOLD_MS : stepMs))
 }
 
 /**

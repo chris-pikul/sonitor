@@ -152,3 +152,29 @@ export function nearestMidi(frequency: number, a4 = STANDARD_TUNING.a4): { midi:
   const midi = Math.round(exact)
   return { midi, cents: (exact - midi) * 100 }
 }
+
+/**
+ * The note closest to a frequency in a tuning (any temperament), and how far
+ * off it is in cents: positive means sharp. Unlike `nearestMidi`, which
+ * assumes equal temperament, this measures against the tuning's own pitches,
+ * so a tuner set to just intonation shows a pure third as in tune.
+ */
+export function nearestNote(frequency: number, tuning: Tuning = STANDARD_TUNING): { midi: number; cents: number } {
+  // Start from the equal tempered guess, then check its neighbours, since a
+  // temperament moves notes by well under a semitone.
+  const guess = nearestMidi(frequency, tuning.a4).midi
+  let best = { midi: guess, cents: centsBetween(midiToFrequency(guess, tuning), frequency) }
+  for (const midi of [guess - 1, guess + 1]) {
+    const cents = centsBetween(midiToFrequency(midi, tuning), frequency)
+    if (Math.abs(cents) < Math.abs(best.cents)) best = { midi, cents }
+  }
+  return best
+}
+
+/** Speed of sound in air at about 20 °C, in metres per second. */
+export const SPEED_OF_SOUND = 343
+
+/** Wavelength in metres of a frequency in air. */
+export function wavelength(frequency: number): number {
+  return SPEED_OF_SOUND / frequency
+}

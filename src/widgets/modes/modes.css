@@ -1,0 +1,87 @@
+/* The mode explorer. */
+
+.modes-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modes-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+/* The change from the mode above, on the rule between them. */
+.modes-change {
+  margin: 0;
+  padding-top: var(--space-1);
+  border-top: var(--stroke) solid var(--gray-2);
+  color: var(--gray-4);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.modes-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.modes-name {
+  flex: 1;
+  color: var(--gray-6);
+}
+
+/* Brightness, as a solid bar in a hairline box. */
+.modes-meter {
+  display: block;
+  width: var(--space-5);
+  height: var(--space-1);
+  box-sizing: border-box;
+  border: var(--stroke) solid var(--gray-3);
+}
+
+.modes-meter span {
+  display: block;
+  height: 100%;
+  background: var(--gray-5);
+}
+
+.modes-degrees {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modes-degrees li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--space-5);
+  box-sizing: border-box;
+  border: var(--stroke) solid var(--gray-2);
+}
+
+.modes-degree {
+  color: var(--gray-6);
+}
+
+.modes-note {
+  color: var(--gray-4);
+  font-size: 10px;
+}
+
+/* The degree that moved from the mode above. Caution: it is the thing to notice. */
+.modes-degrees li.is-changed {
+  border-color: var(--intent-caution-4);
+}
+
+.modes-degrees li.is-changed .modes-degree {
+  color: var(--intent-caution-6);
+}

@@ -6,11 +6,11 @@
 
 # Everything is same-origin: no CDN, no API. 'unsafe-inline' for styles
 # keeps positioned elements (floating-ui, masonry) working if a style ever
-# arrives as an attribute rather than through the DOM. Web MIDI is the only
-# device feature the app uses.
+# arrives as an attribute rather than through the DOM. Web MIDI and the
+# tuner's microphone are the only device features the app uses.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
-  Permissions-Policy: midi=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Permissions-Policy: midi=(self), microphone=(self), camera=(), geolocation=(), payment=(), usb=()
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000

@@ -15,10 +15,18 @@
 
 import type { ComponentType } from 'react'
 import type { IconName } from '../components/icons.ts'
+import { ChordScalePanel } from './chordscale/ChordScalePanel.tsx'
 import { CircleOfFifths } from './circle/CircleOfFifths.tsx'
+import { FrequencyPanel } from './frequency/FrequencyPanel.tsx'
+import { MetronomePanel } from './metronome/MetronomePanel.tsx'
+import { ModesPanel } from './modes/ModesPanel.tsx'
 import { ProgressionPanel } from './progression/ProgressionPanel.tsx'
+import { ReharmPanel } from './reharm/ReharmPanel.tsx'
 import { ScalePanel } from './scale/ScalePanel.tsx'
+import { ShapesPanel } from './shapes/ShapesPanel.tsx'
 import { TimingPanel } from './timing/TimingPanel.tsx'
+import { TransposePanel } from './transpose/TransposePanel.tsx'
+import { TunerPanel } from './tuner/TunerPanel.tsx'
 
 /** The launcher's groups, in the order it shows them. Empty groups are hidden. */
 export const CATEGORIES = [
@@ -65,6 +73,24 @@ export const TOOLS: readonly Tool[] = [
     component: CircleOfFifths,
   },
   {
+    id: 'modes',
+    title: 'Modes',
+    icon: 'toolModes',
+    category: 'theory',
+    description: 'The modes of the scale from bright to dark, and the degree that changes between them.',
+    keywords: ['lydian', 'dorian', 'mixolydian', 'phrygian', 'locrian', 'brightness', 'parallel'],
+    component: ModesPanel,
+  },
+  {
+    id: 'chordscale',
+    title: 'Chord-scale',
+    icon: 'toolChordScale',
+    category: 'theory',
+    description: 'Scales that fit over a chord, with tensions and avoid notes.',
+    keywords: ['improvise', 'solo', 'tensions', 'avoid', 'jazz', 'scales'],
+    component: ChordScalePanel,
+  },
+  {
     id: 'progression',
     title: 'Progression',
     icon: 'toolProgression',
@@ -74,6 +100,42 @@ export const TOOLS: readonly Tool[] = [
     component: ProgressionPanel,
   },
   {
+    id: 'reharm',
+    title: 'Reharmonize',
+    icon: 'toolReharm',
+    category: 'harmony',
+    description: 'Substitutes, borrowed chords and approaches for a chord of the progression.',
+    keywords: ['substitution', 'tritone', 'secondary', 'dominant', 'borrowed', 'reharmonization'],
+    component: ReharmPanel,
+  },
+  {
+    id: 'transpose',
+    title: 'Transpose',
+    icon: 'toolTranspose',
+    category: 'harmony',
+    description: 'Move chords to another key, and find where to put a capo.',
+    keywords: ['key change', 'capo', 'semitones', 'shift'],
+    component: TransposePanel,
+  },
+  {
+    id: 'shapes',
+    title: 'Chord shapes',
+    icon: 'toolGuitarShapes',
+    category: 'instruments',
+    description: 'Guitar fingerings for any chord, in any tuning.',
+    keywords: ['guitar', 'fingering', 'chord box', 'diagram', 'voicing', 'fret'],
+    component: ShapesPanel,
+  },
+  {
+    id: 'tuner',
+    title: 'Tuner',
+    icon: 'toolTuner',
+    category: 'instruments',
+    description: 'Tune an instrument by microphone, in any temperament.',
+    keywords: ['microphone', 'pitch', 'cents', 'tune'],
+    component: TunerPanel,
+  },
+  {
     id: 'timing',
     title: 'Timing',
     icon: 'toolTiming',
@@ -81,6 +143,24 @@ export const TOOLS: readonly Tool[] = [
     description: 'Delay, reverb and LFO times from the tempo, and other timing maths.',
     keywords: ['tempo', 'bpm', 'delay', 'reverb', 'milliseconds', 'lfo', 'calculator'],
     component: TimingPanel,
+  },
+  {
+    id: 'metronome',
+    title: 'Metronome',
+    icon: 'toolMetronome',
+    category: 'time',
+    description: 'A click at the tempo, with accents and subdivisions.',
+    keywords: ['click', 'beat', 'tempo', 'count'],
+    component: MetronomePanel,
+  },
+  {
+    id: 'frequency',
+    title: 'Frequency',
+    icon: 'toolFrequency',
+    category: 'sound',
+    description: 'Notes to hertz and back in the current tuning, with wavelengths.',
+    keywords: ['hz', 'hertz', 'pitch', 'wavelength', 'period', 'acoustics'],
+    component: FrequencyPanel,
   },
 ]
 
@@ -103,7 +183,8 @@ export interface Workspace {
 /** Built-in workspaces. Saved ones are in the `workspaces` setting. */
 export const WORKSPACES: readonly Workspace[] = [
   { id: 'everything', name: 'Everything', tools: TOOLS.map((tool) => tool.id) },
-  { id: 'writing', name: 'Writing', tools: ['progression', 'circle', 'scale'] },
-  { id: 'theory', name: 'Theory', tools: ['scale', 'circle'] },
-  { id: 'studio', name: 'Studio', tools: ['timing'] },
+  { id: 'writing', name: 'Writing', tools: ['progression', 'reharm', 'circle', 'scale', 'transpose'] },
+  { id: 'theory', name: 'Theory', tools: ['scale', 'modes', 'chordscale', 'circle'] },
+  { id: 'guitar', name: 'Guitar', tools: ['shapes', 'tuner', 'transpose', 'chordscale'] },
+  { id: 'studio', name: 'Studio', tools: ['timing', 'metronome', 'frequency', 'tuner'] },
 ]

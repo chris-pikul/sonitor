@@ -120,7 +120,7 @@ function NoteTable({ bpm, unit }: { readonly bpm: number; readonly unit: Unit })
 
   return (
     <>
-      <table className="timing-table">
+      <table className="data-table">
         <thead>
           <tr>
             <th scope="col">Note</th>
@@ -144,7 +144,7 @@ function NoteTable({ bpm, unit }: { readonly bpm: number; readonly unit: Unit })
                   <td key={feel}>
                     <button
                       type="button"
-                      className="timing-cell"
+                      className="cell-button"
                       aria-label={`${name}: ${text}. Copy`}
                       onClick={async () => setCopied((await copy(number)) ? `Copied ${text} (${name})` : text)}
                     >
@@ -229,7 +229,7 @@ export function TimingPanel() {
           <Select label="Reverb pre-delay" value={preDelay} items={PRE_DELAYS} onChange={setPreDelay} />
           <span className="timing-value">{ms(beatsToMs(preDelayBeats, bpm))}</span>
         </div>
-        <table className="timing-table">
+        <table className="data-table">
           <thead>
             <tr>
               <th scope="col">Tail fills</th>

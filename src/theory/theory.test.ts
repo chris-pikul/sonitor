@@ -108,6 +108,24 @@ import {
   reverbTiming,
   semitonesBetween,
   shiftBpm,
+  chordScales,
+  formatTensions,
+  parallelModes,
+  modesByBrightness,
+  degreeChanges,
+  formatDegreeChanges,
+  brightness,
+  transposeChord,
+  keyInterval,
+  semitoneInterval,
+  plainSpelling,
+  capoOptions,
+  soundingKey,
+  reharmonize,
+  chordShapes,
+  formatShape,
+  nearestNote,
+  wavelength,
 } from './index.ts'
 import type { Chord, Note } from './index.ts'
 
@@ -872,5 +890,133 @@ describe('tempo', () => {
     expect(`${formatNumber(fit.preDelayMs)} + ${formatNumber(fit.decayMs)} = ${formatNumber(fit.totalMs)}`).toBe(
       '31.3 + 468.8 = 500',
     )
+  })
+})
+
+describe('chord scales', () => {
+  const scales = (symbol: string, count = 3) =>
+    chordScales(toChord(symbol))
+      .slice(0, count)
+      .map((entry) => `${formatScale(entry.scale)} (${formatTensions(entry.tensions, toChord(symbol))})`)
+      .join(', ')
+
+  it('ranks scales with no avoid notes first', () => {
+    expect(scales('Cmaj7', 1)).toBe('C lydian (9 #11 13)')
+    expect(scales('Dm7', 1)).toBe('D dorian (9 11 13)')
+    expect(scales('C7', 1)).toBe('C lydian dominant (9 #11 13)')
+  })
+
+  it('names avoid notes a half step above a chord tone', () => {
+    const ionian = chordScales(toChord('Cmaj7')).find((entry) => entry.scale.type.name === 'major')!
+    expect(formatTensions(ionian.avoid)).toBe('11')
+    const mixolydian = chordScales(toChord('G7')).find((entry) => entry.scale.type.name === 'mixolydian')!
+    expect(formatTensions(mixolydian.avoid)).toBe('11')
+  })
+
+  it('lets an altered dominant drop its fifth, and calls its tensions by their usual names', () => {
+    const altered = chordScales(toChord('G7#9')).find((entry) => entry.scale.type.name === 'altered')!
+    expect(formatTensions([...altered.tensions, ...altered.avoid], toChord('G7#9'))).toBe('b9 #11 b13')
+  })
+})
+
+describe('modes', () => {
+  it('orders modes from bright to dark', () => {
+    const modes = parallelModes(toScale('C major')).map((scale) => scale.type.name)
+    expect(modes.join(' ')).toBe('lydian major mixolydian dorian minor phrygian locrian')
+    expect(brightness(toScale('C lydian').type)).toBeGreaterThan(brightness(toScale('C major').type))
+  })
+
+  it('shows the one degree that changes between neighbours', () => {
+    const modes = modesByBrightness(toScale('C major'))
+    const steps = modes.slice(1).map((mode, index) => formatDegreeChanges(degreeChanges(modes[index].type, mode.type)))
+    expect(steps.join(' | ')).toBe('#4 → 4 | 7 → b7 | 3 → b3 | 6 → b6 | 2 → b2 | 5 → b5')
+  })
+})
+
+describe('transposition', () => {
+  it('moves chords between keys, spelled for the new key', () => {
+    const up = keyInterval(toNote('F'), toNote('G'))
+    expect(formatChord(transposeChord(toChord('Bb7'), up))).toBe('C7')
+    expect(formatChord(transposeChord(toChord('C/E'), keyInterval(toNote('C'), toNote('Eb'))))).toBe('Eb/G')
+  })
+
+  it('moves by semitones in everyday spelling', () => {
+    expect(formatChord(transposeChord(toChord('F#'), semitoneInterval(6), true))).toBe('C')
+    expect(formatNote(plainSpelling(toNote('Fx')))).toBe('G')
+    expect(formatNote(plainSpelling(toNote('Bb')))).toBe('Bb')
+  })
+
+  it('finds capo positions for open shapes', () => {
+    const options = capoOptions(toNote('Bb'), false).map((option) => `${formatNote(option.shapes)}@${option.fret}`)
+    expect(options.join(' ')).toBe('A@1 G@3 E@6 D@8')
+    expect(formatNote(soundingKey(toNote('G'), 3, false))).toBe('Bb')
+    expect(formatNote(soundingKey(toNote('Em'.slice(0, 1)), 2, true))).toBe('F#')
+  })
+})
+
+describe('reharmonization', () => {
+  const ideas = (symbol: string, kind: string) =>
+    reharmonize(toChord(symbol), toScale('C major'))
+      .filter((idea) => idea.kind === kind)
+      .map((idea) => idea.chords.map((chord) => formatChord(chord)).join(' '))
+      .join(', ')
+
+  it('suggests substitutes in the key', () => {
+    expect(ideas('C', 'relative')).toBe('Em, Am')
+    expect(ideas('G7', 'relative')).toBe('Em7, Bm7b5')
+  })
+
+  it('suggests borrowed chords and the tritone substitute', () => {
+    expect(ideas('F', 'borrowed')).toBe('Fm')
+    expect(ideas('G7', 'tritone')).toBe('Db7')
+    expect(ideas('C', 'tritone')).toBe('')
+  })
+
+  it('suggests approaches into the chord', () => {
+    expect(ideas('Am', 'approach')).toBe('E7, Bm7 E7, G#dim7')
+  })
+})
+
+describe('guitar chord shapes', () => {
+  const standard = toGuitarTuning(STANDARD_GUITAR_TUNING)
+  const shapes = (symbol: string, tuning = standard) => chordShapes(toChord(symbol), tuning).map(formatShape)
+
+  it('finds the familiar open shapes first', () => {
+    expect(shapes('C')[0]).toBe('x32010')
+    expect(shapes('G')[0]).toBe('320003')
+    expect(shapes('Am')[0]).toBe('x02210')
+    expect(shapes('D')[0]).toBe('xx0232')
+    expect(shapes('E7')[0]).toBe('020100')
+    expect(shapes('F')).toContain('133211')
+  })
+
+  it('puts the root or slash bass lowest and keeps every needed tone', () => {
+    for (const shape of chordShapes(toChord('C/G'), standard)) expect(shape.midis[0] % 12).toBe(7)
+    for (const shape of chordShapes(toChord('Cmaj7'), standard)) {
+      const chromas = new Set(shape.midis.map((midi) => midi % 12))
+      expect([0, 4, 11].every((chroma) => chromas.has(chroma))).toBe(true)
+    }
+  })
+
+  it('marks barres and works in other tunings', () => {
+    const f = chordShapes(toChord('F'), standard).find((shape) => formatShape(shape) === '133211')!
+    expect(f.barre).toEqual({ fret: 1, from: 0, to: 5 })
+    expect(shapes('D', toGuitarTuning('D2 A2 D3 F#3 A3 D4'))[0]).toBe('000000')
+  })
+})
+
+describe('tuner pitch', () => {
+  it('measures against the tuning, temperament included', () => {
+    const just = { ...STANDARD_TUNING, temperament: JUST_INTONATION }
+    expect(nearestNote(440, just)).toEqual({ midi: 69, cents: 0 })
+    const third = nearestNote(midiToFrequency(64, just), just)
+    expect(third.midi).toBe(64)
+    expect(Math.abs(third.cents)).toBeLessThan(0.001)
+    // With A4 held at 440, just E4 is a pure fourth below it: 2 cents sharp of equal temperament.
+    expect(Math.round(nearestNote(midiToFrequency(64, just)).cents)).toBe(2)
+  })
+
+  it('gives wavelengths', () => {
+    expect(wavelength(343)).toBe(1)
   })
 })

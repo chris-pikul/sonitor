@@ -1,0 +1,23 @@
+/* Transpose and capo. */
+
+.transpose-problem {
+  margin: 0;
+  color: var(--intent-caution-6);
+  font-size: 12px;
+}
+
+.transpose-result .chip {
+  color: var(--gray-6);
+}
+
+.transpose-answer {
+  color: var(--gray-6);
+}
+
+.capo-table td {
+  text-align: left;
+}
+
+.capo-table thead th {
+  text-align: left;
+}

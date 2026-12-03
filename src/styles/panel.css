@@ -316,3 +316,95 @@
 .panel.is-collapsed .panel-header {
   border-bottom: 0;
 }
+
+/*
+ * Data tables (the timing and frequency tools): captions down the side,
+ * values right-aligned so the digits line up.
+ */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table thead th {
+  padding: 0 var(--space-1) var(--space-1);
+  color: var(--gray-4);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.data-table thead th:first-child {
+  text-align: left;
+}
+
+.data-table tbody th,
+.data-table td {
+  height: var(--space-3);
+  padding: 0 var(--space-1);
+  border-top: var(--stroke) solid var(--gray-2);
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  color: var(--gray-5);
+  font-weight: 400;
+  text-align: left;
+}
+
+.data-table td {
+  color: var(--gray-6);
+  text-align: right;
+}
+
+/* A table value that is a button (copy it, play it), filling its cell. */
+.data-table td:has(.cell-button) {
+  padding: 0;
+}
+
+.cell-button {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.cell-button:hover,
+.cell-button:focus-visible {
+  background: var(--gray-1);
+  outline: none;
+}
+
+/* A chord entry field (widgets/chords/ChordField.tsx) and the line under it. */
+.chord-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.chord-field-note {
+  font-size: 12px;
+}
+
+/* A row of controls and values, such as a number field with its unit and a button. */
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Secondary detail beside a value. */
+.quiet {
+  color: var(--gray-4);
+}

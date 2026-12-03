@@ -1,0 +1,50 @@
+/* The metronome. */
+
+.metronome-display {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.metronome-bpm {
+  color: var(--gray-6);
+  font-size: 40px;
+  line-height: var(--space-6);
+}
+
+/* One square per count; the sounding one lights in the select colour, as anything active does. */
+.metronome-lights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metronome-light {
+  width: var(--space-5);
+  height: var(--space-5);
+  box-sizing: border-box;
+  border: var(--stroke) solid var(--gray-3);
+  color: var(--gray-4);
+  font-size: 12px;
+  line-height: calc(var(--space-5) - 2 * var(--stroke));
+  text-align: center;
+}
+
+.metronome-light.is-accent {
+  border-width: var(--stroke-bold);
+  line-height: calc(var(--space-5) - 2 * var(--stroke-bold));
+}
+
+.metronome-light.is-on {
+  border-color: var(--intent-select-5);
+  background: var(--intent-select-5);
+  color: var(--gray-0);
+}
+
+.metronome-light.is-sub {
+  border-color: var(--intent-select-4);
+  color: var(--intent-select-6);
+}

@@ -70,6 +70,12 @@ export interface Settings {
   readonly rackCollapsed: readonly string[]
   /** Workspaces the user saved, in the order they were saved. */
   readonly workspaces: readonly SavedWorkspace[]
+  /** Metronome clicks per beat: 1, or 2 to 4 to subdivide. */
+  readonly metronomeSubdivision: number
+  /** Whether the metronome accents the first beat of each bar. */
+  readonly metronomeAccent: boolean
+  /** Whether the chord shapes tool shows shapes higher up the neck than the first position. */
+  readonly shapesUpTheNeck: boolean
   /** Whether the chord reference is pulled out from its dock at the right of the work area. */
   readonly chordDockOpen: boolean
   /** Which instruments the instrument panel shows. */
@@ -110,6 +116,9 @@ export const settings = createStore<Settings>({
   rack: DEFAULT_RACK,
   rackCollapsed: [],
   workspaces: [],
+  metronomeSubdivision: 1,
+  metronomeAccent: true,
+  shapesUpTheNeck: true,
   chordDockOpen: true,
   instrumentView: 'piano',
   instrumentCollapsed: false,

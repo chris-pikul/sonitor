@@ -15,6 +15,10 @@
  *   guitar       guitar string tunings and fret positions
  *   voicing      voice leading between chords
  *   tempo        BPM, note lengths in milliseconds, and other timing
+ *   chordscale   scales that fit a chord, and mode brightness
+ *   transposition  moving to another key, and capo positions
+ *   reharm       substitutes and approach chords for a chord in a key
+ *   fingering    guitar chord shapes in any tuning
  *
  * Naming used throughout:
  *   parseX(text)   lenient: returns undefined for text that is not an X
@@ -34,3 +38,7 @@ export * from './frequency.ts'
 export * from './guitar.ts'
 export * from './voicing.ts'
 export * from './tempo.ts'
+export * from './chordscale.ts'
+export * from './transposition.ts'
+export * from './reharm.ts'
+export * from './fingering.ts'

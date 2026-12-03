@@ -1,0 +1,37 @@
+/* Reharmonize. */
+
+.reharm-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reharm-idea {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--grid) / 2);
+  padding: var(--space-1) 0;
+  border-top: var(--stroke) solid var(--gray-2);
+}
+
+.reharm-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.reharm-chords {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--gray-6);
+}
+
+.reharm-reason {
+  margin: 0;
+  color: var(--gray-4);
+  font-size: 12px;
+}

@@ -12,6 +12,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { IconButton } from '../../components/controls.tsx'
 import { auditionChord } from '../../input/audition.ts'
+import { metronomeState, toggleMetronome } from '../../input/metronome.ts'
 import { panic } from '../../input/player.ts'
 import { PALETTE_SHORTCUT } from '../../lib/platform.ts'
 import { useStore } from '../../lib/store.ts'
@@ -115,6 +116,13 @@ function namedCommands(): Command[] {
     ...(scale
       ? [{ id: 'no-scale', label: 'Clear the scale', hint: 'Scale', keywords: ['none', 'key'], run: () => session.set({ scale: undefined }) }]
       : []),
+    {
+      id: 'metronome',
+      label: metronomeState.get().playing ? 'Stop the metronome' : 'Start the metronome',
+      hint: 'Time',
+      keywords: ['click', 'beat'],
+      run: toggleMetronome,
+    },
     { id: 'panic', label: 'Stop all sound', hint: 'Sound', keywords: ['panic', 'silence', 'mute'], run: panic },
   ]
 }

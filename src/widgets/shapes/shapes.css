@@ -1,0 +1,71 @@
+/* Guitar chord shapes. */
+
+.shapes-symbol {
+  margin-right: var(--space-1);
+}
+
+.shapes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shape-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--grid) / 2);
+  padding: var(--space-1);
+  border: var(--stroke) solid var(--gray-2);
+  border-radius: 0;
+  background: var(--gray-1);
+  color: var(--gray-5);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shape-card:hover {
+  border-color: var(--gray-4);
+  color: var(--gray-6);
+}
+
+.shape-tab {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+/* The chord box (ChordDiagram.tsx). */
+.chord-diagram {
+  display: block;
+}
+
+.diagram-fret,
+.diagram-string {
+  stroke: var(--gray-3);
+  stroke-width: var(--stroke);
+}
+
+.diagram-nut {
+  stroke: var(--gray-5);
+  stroke-width: var(--stroke-module);
+}
+
+.diagram-dot {
+  fill: var(--gray-6);
+}
+
+.diagram-open {
+  fill: none;
+  stroke: var(--gray-5);
+  stroke-width: var(--stroke);
+}
+
+.diagram-mark,
+.diagram-label {
+  fill: var(--gray-4);
+  font-family: var(--font-ui);
+  font-size: 10px;
+}

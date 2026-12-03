@@ -1,0 +1,57 @@
+/* The tuner. */
+
+.tuner-readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.tuner-note {
+  color: var(--gray-6);
+  font-size: 48px;
+  line-height: calc(var(--grid) * 7);
+}
+
+.tuner-cents {
+  color: var(--gray-4);
+}
+
+/* In tune: the positive colour, the one place it is used. */
+.tuner-readout.is-in-tune .tuner-note,
+.tuner-readout.is-in-tune .tuner-cents {
+  color: var(--intent-positive-6);
+}
+
+.tuner-meter {
+  display: block;
+  width: 100%;
+  max-width: calc(var(--grid) * 40);
+}
+
+.tuner-zone {
+  fill: var(--gray-1);
+}
+
+.tuner-tick {
+  stroke: var(--gray-3);
+  stroke-width: var(--stroke);
+}
+
+.tuner-tick.is-centre {
+  stroke: var(--gray-5);
+}
+
+.tuner-scale {
+  fill: var(--gray-4);
+  font-family: var(--font-ui);
+  font-size: 10px;
+}
+
+.tuner-needle {
+  stroke: var(--gray-6);
+  stroke-width: var(--stroke-bold);
+}
+
+.tuner-needle.is-in-tune {
+  stroke: var(--intent-positive-6);
+}
