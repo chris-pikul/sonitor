@@ -2,17 +2,74 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sonitor: music theory workbench for songwriters</title>
+    <meta
+      name="description"
+      content="A free music theory workbench for songwriters and musicians: modes, chord progressions, reharmonization, guitar chord shapes, a tuner, metronome and timing calculator. Works offline."
+    />
+    <link rel="canonical" href="https://sonitor.music/" />
+
+    <!-- Icons: SVG for current browsers, ICO for the rest, a PNG for iOS home screens (rendered by brand/render.mjs). -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- App and theme. The colour is --gray-0 (see CLAUDE.md for the hex equivalents). -->
     <meta name="theme-color" content="#0f0e0d" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Songwriter and musician toolkit for music theory work." />
-    <link rel="canonical" href="https://sonitor.music/" />
+    <meta name="application-name" content="Sonitor" />
+    <meta name="apple-mobile-web-app-title" content="Sonitor" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Sharing: Open Graph (Facebook, LinkedIn, Slack, Discord, iMessage...) and Twitter / X. -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sonitor" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://sonitor.music/" />
-    <meta property="og:title" content="Sonitor" />
-    <meta property="og:description" content="Songwriter and musician toolkit for music theory work." />
-    <title>Sonitor</title>
+    <meta property="og:title" content="Sonitor: music theory workbench" />
+    <meta
+      property="og:description"
+      content="Modes, progressions and unusual chords, worked out and heard. A free toolkit for songwriters and musicians that works offline."
+    />
+    <meta property="og:image" content="https://sonitor.music/og-image.png" />
+    <meta property="og:image:secure_url" content="https://sonitor.music/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Sonitor: a dark, hardware-style music workbench with a circle of fifths, a scope trace, chord progression cards and a keyboard holding a Cmaj7."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sonitor: music theory workbench" />
+    <meta
+      name="twitter:description"
+      content="Modes, progressions and unusual chords, worked out and heard. Free, and works offline."
+    />
+    <meta name="twitter:image" content="https://sonitor.music/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Sonitor: a dark, hardware-style music workbench with a circle of fifths, a scope trace, chord progression cards and a keyboard holding a Cmaj7."
+    />
+
+    <!-- Structured data for search engines. A data block, not a script, so the CSP does not apply. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Sonitor",
+        "url": "https://sonitor.music/",
+        "description": "A music theory workbench for songwriters and musicians: modes, chord progressions, reharmonization, guitar chord shapes, a tuner, metronome and timing calculator.",
+        "applicationCategory": "MusicApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a modern browser with JavaScript.",
+        "image": "https://sonitor.music/og-image.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

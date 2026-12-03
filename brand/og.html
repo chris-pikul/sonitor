@@ -1,0 +1,256 @@
+<!doctype html>
+<!--
+  The share image (Open Graph and Twitter card), 1200 x 630. Rendered to
+  public/og-image.png by brand/render.mjs; open it in a browser to preview.
+
+  A scene of the app as a piece of hardware: the wordmark and what it does
+  on the left, a rack of modules on the right (circle of fifths, a scope
+  trace, the progression's cards), and a keyboard along the bottom holding a
+  Cmaj7. Same rules as the app: the grayscale tokens, solid strokes, no
+  gradients or glows, and the select colour only where something is active
+  (the trace, the playing card, the held keys).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sonitor share image</title>
+    <style>
+      @font-face {
+        font-family: 'Share Tech Mono';
+        src: url('../node_modules/@fontsource/share-tech-mono/files/share-tech-mono-latin-400-normal.woff2') format('woff2');
+      }
+
+      :root {
+        --gray-0: #0f0e0d;
+        --gray-1: #282523;
+        --gray-2: #3f3b39;
+        --gray-3: #56524f;
+        --gray-4: #6e6965;
+        --gray-5: #87817d;
+        --gray-6: #a09a96;
+        --select-2: #00426a;
+        --select-5: #3e8bb7;
+        --select-6: #59a4d2;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--gray-0);
+        font-family: 'Share Tech Mono', monospace;
+      }
+
+      svg {
+        display: block;
+      }
+
+      text {
+        font-family: 'Share Tech Mono', monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="scene" width="1200" height="630" viewBox="0 0 1200 630"></svg>
+    <script>
+      const NS = 'http://www.w3.org/2000/svg'
+      const scene = document.getElementById('scene')
+
+      /** Adds an SVG element with attributes (and text), returning it. */
+      function add(parent, tag, attrs = {}, text) {
+        const element = document.createElementNS(NS, tag)
+        for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value)
+        if (text !== undefined) element.textContent = text
+        parent.appendChild(element)
+        return element
+      }
+
+      const C = (name) => `var(--${name})`
+
+      add(scene, 'rect', { width: 1200, height: 630, fill: C('gray-0') })
+
+      // Registration crosses on a 40px grid behind the left half, like a cutting mat.
+      for (let x = 40; x < 600; x += 40) {
+        for (let y = 40; y < 500; y += 40) {
+          add(scene, 'path', { d: `M${x - 3} ${y}h6M${x} ${y - 3}v6`, stroke: C('gray-1'), 'stroke-width': 1 })
+        }
+      }
+
+      /* ---------------------------------------------------------------
+       * Left: mark, wordmark, what it does
+       * ------------------------------------------------------------- */
+
+      add(scene, 'text', { x: 72, y: 96, fill: C('gray-4'), 'font-size': 14, 'letter-spacing': 4.2 }, 'MUSIC THEORY WORKBENCH')
+
+      // The knob mark from the app icon.
+      const mark = add(scene, 'g', { transform: 'translate(72 124)' })
+      add(mark, 'rect', { width: 72, height: 72, fill: C('gray-0'), stroke: C('gray-2'), 'stroke-width': 1 })
+      add(mark, 'circle', { cx: 36, cy: 36, r: 22.5, fill: 'none', stroke: C('gray-6'), 'stroke-width': 4.5 })
+      add(mark, 'circle', { cx: 36, cy: 36, r: 6.75, fill: C('gray-6') })
+      add(mark, 'path', { d: 'M36 4.5v13.5', stroke: C('gray-6'), 'stroke-width': 4.5 })
+
+      add(scene, 'text', { x: 168, y: 188, fill: C('gray-6'), 'font-size': 76, 'letter-spacing': 15 }, 'SONITOR')
+
+      const tagline = ['Modes, progressions and', 'unusual chords, worked out', 'and heard.']
+      tagline.forEach((line, index) =>
+        add(scene, 'text', { x: 72, y: 262 + index * 40, fill: C('gray-5'), 'font-size': 30 }, line),
+      )
+
+      // Tool chips, like the app's.
+      const chips = [
+        ['SCALE', 'MODES', 'CIRCLE', 'PROGRESSION'],
+        ['REHARMONIZE', 'CHORD SHAPES', 'TUNER', 'TIMING'],
+      ]
+      chips.forEach((row, rowIndex) => {
+        let x = 72
+        for (const label of row) {
+          const width = label.length * 9.6 + 24
+          add(scene, 'rect', { x, y: 384 + rowIndex * 40, width, height: 28, fill: 'none', stroke: C('gray-3'), 'stroke-width': 1 })
+          add(scene, 'text', { x: x + 12, y: 403 + rowIndex * 40, fill: C('gray-5'), 'font-size': 14, 'letter-spacing': 1.2 }, label)
+          x += width + 8
+        }
+      })
+
+      add(scene, 'text', { x: 72, y: 488, fill: C('gray-4'), 'font-size': 22, 'letter-spacing': 2 }, 'sonitor.music')
+
+      /* ---------------------------------------------------------------
+       * Right: a rack of three modules
+       * ------------------------------------------------------------- */
+
+      const RACK_X = 616
+      const RACK_TOP = 0
+      const RACK_BOTTOM = 516
+      const MID_X = 896
+      const MID_Y = 300
+
+      // Module rules: the heavy 4px dividers.
+      add(scene, 'rect', { x: RACK_X - 4, y: RACK_TOP, width: 4, height: RACK_BOTTOM, fill: C('gray-2') })
+      add(scene, 'rect', { x: MID_X - 2, y: RACK_TOP, width: 4, height: MID_Y, fill: C('gray-2') })
+      add(scene, 'rect', { x: RACK_X, y: MID_Y - 2, width: 1200 - RACK_X, height: 4, fill: C('gray-2') })
+
+      /** A module's title bar: drag dots, caption, a chevron at the right. */
+      function titleBar(x, y, width, caption) {
+        for (const dx of [0, 6]) for (const dy of [0, 6, 12]) add(scene, 'rect', { x: x + 16 + dx, y: y + 14 + dy, width: 2, height: 2, fill: C('gray-3') })
+        add(scene, 'text', { x: x + 40, y: y + 25, fill: C('gray-4'), 'font-size': 11, 'letter-spacing': 2.6 }, caption)
+        add(scene, 'path', { d: `M${x + width - 28} ${y + 23}l6 -6 6 6`, fill: 'none', stroke: C('gray-4'), 'stroke-width': 1.5 })
+        add(scene, 'rect', { x, y: y + 40, width, height: 1, fill: C('gray-2') })
+      }
+
+      // Module 1: circle of fifths.
+      titleBar(RACK_X, 0, MID_X - RACK_X - 2, 'CIRCLE OF FIFTHS')
+      const cx = (RACK_X + MID_X) / 2
+      const cy = 170
+      const outer = 108
+      const inner = 68
+      const core = 42
+      const majors = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
+      const minors = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'Ebm', 'Bbm', 'Fm', 'Cm', 'Gm', 'Dm']
+      const polar = (radius, angle) => [cx + radius * Math.sin(angle), cy - radius * Math.cos(angle)]
+      function wedge(r1, r2, index) {
+        const a1 = ((index - 0.5) * Math.PI) / 6
+        const a2 = ((index + 0.5) * Math.PI) / 6
+        const [x1, y1] = polar(r2, a1)
+        const [x2, y2] = polar(r2, a2)
+        const [x3, y3] = polar(r1, a2)
+        const [x4, y4] = polar(r1, a1)
+        return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`
+      }
+      // C major's neighbourhood (F C G and their relatives) is lit, C itself selected.
+      const inKey = new Set([11, 0, 1])
+      for (let index = 0; index < 12; index++) {
+        const lit = inKey.has(index)
+        add(scene, 'path', { d: wedge(inner, outer, index), fill: lit ? C('gray-2') : C('gray-1'), stroke: C('gray-0'), 'stroke-width': 2 })
+        add(scene, 'path', { d: wedge(core, inner, index), fill: lit ? C('gray-2') : C('gray-1'), stroke: C('gray-0'), 'stroke-width': 2 })
+        const [mx, my] = polar((inner + outer) / 2, (index * Math.PI) / 6)
+        const [nx, ny] = polar((core + inner) / 2, (index * Math.PI) / 6)
+        add(scene, 'text', { x: mx, y: my + 5, fill: lit ? C('gray-6') : C('gray-4'), 'font-size': 14, 'text-anchor': 'middle' }, majors[index])
+        add(scene, 'text', { x: nx, y: ny + 3, fill: lit ? C('gray-5') : C('gray-3'), 'font-size': 9, 'text-anchor': 'middle' }, minors[index])
+      }
+      add(scene, 'path', { d: wedge(inner, outer, 0), fill: 'none', stroke: C('select-5'), 'stroke-width': 2 })
+      add(scene, 'circle', { cx, cy, r: outer + 10, fill: 'none', stroke: C('gray-2'), 'stroke-width': 1 })
+      add(scene, 'text', { x: cx, y: cy + 4, fill: C('gray-4'), 'font-size': 10, 'text-anchor': 'middle', 'letter-spacing': 1 }, 'C MAJOR')
+
+      // Module 2: a scope, the trace of a chord as a waveform.
+      titleBar(MID_X + 2, 0, 1200 - MID_X - 2, 'SCOPE')
+      const scope = { x: MID_X + 24, y: 64, width: 1200 - MID_X - 48, height: 168 }
+      for (let index = 0; index <= 8; index++) {
+        const x = scope.x + (scope.width * index) / 8
+        add(scene, 'rect', { x, y: scope.y, width: 1, height: scope.height, fill: index % 4 === 0 ? C('gray-2') : C('gray-1') })
+      }
+      for (let index = 0; index <= 4; index++) {
+        const y = scope.y + (scope.height * index) / 4
+        add(scene, 'rect', { x: scope.x, y, width: scope.width, height: 1, fill: index === 2 ? C('gray-2') : C('gray-1') })
+      }
+      // C E G B (Cmaj7) summed: ratios 1, 5/4, 3/2, 15/8, as a slow ambient pad.
+      const ratios = [1, 5 / 4, 3 / 2, 15 / 8]
+      let d = ''
+      for (let step = 0; step <= 400; step++) {
+        const t = step / 400
+        const phase = t * Math.PI * 2 * 3
+        const value = ratios.reduce((sum, ratio, index) => sum + Math.sin(phase * ratio + index) / (index + 1.4), 0) / 1.9
+        const x = scope.x + t * scope.width
+        const y = scope.y + scope.height / 2 - value * (scope.height / 2 - 12)
+        d += `${step === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`
+      }
+      add(scene, 'path', { d, fill: 'none', stroke: C('select-5'), 'stroke-width': 2, 'stroke-linejoin': 'round' })
+      const readouts = [['TEMPO', '90 BPM'], ['A4', '440 HZ'], ['CHORD', 'CMAJ7']]
+      readouts.forEach(([label, value], index) => {
+        const x = scope.x + index * 96
+        add(scene, 'text', { x, y: 262, fill: C('gray-4'), 'font-size': 9, 'letter-spacing': 2 }, label)
+        add(scene, 'text', { x, y: 282, fill: C('gray-6'), 'font-size': 16 }, value)
+      })
+
+      // Module 3: progression cards.
+      titleBar(RACK_X, MID_Y + 2, 1200 - RACK_X, 'PROGRESSION')
+      const cards = [
+        ['ii', 'Dm7', 'D F A C', 'PREDOMINANT'],
+        ['V', 'G7', 'G B D F', 'DOMINANT'],
+        ['I', 'Cmaj7', 'C E G B', 'TONIC'],
+        ['vi', 'Am9', 'A C E G B', 'TONIC'],
+      ]
+      cards.forEach(([numeral, symbol, notes, role], index) => {
+        const x = RACK_X + 24 + index * 140
+        const y = MID_Y + 62
+        const playing = index === 2
+        add(scene, 'rect', { x, y, width: 128, height: 128, fill: playing ? C('gray-2') : C('gray-1'), stroke: playing ? C('select-5') : C('gray-2'), 'stroke-width': playing ? 2 : 1 })
+        add(scene, 'rect', { x: x + 10, y: y + 10, width: 40, height: 24, fill: C('gray-4') })
+        add(scene, 'text', { x: x + 30, y: y + 27, fill: C('gray-0'), 'font-size': 15, 'text-anchor': 'middle' }, numeral)
+        add(scene, 'text', { x: x + 116, y: y + 22, fill: C('gray-3'), 'font-size': 10, 'text-anchor': 'end' }, String(index + 1))
+        add(scene, 'text', { x: x + 10, y: y + 66, fill: C('gray-6'), 'font-size': 24 }, symbol)
+        add(scene, 'text', { x: x + 10, y: y + 92, fill: C('gray-4'), 'font-size': 12, 'letter-spacing': 1.5 }, notes)
+        add(scene, 'text', { x: x + 10, y: y + 114, fill: C('gray-5'), 'font-size': 8, 'letter-spacing': 1.8 }, role)
+      })
+
+      /* ---------------------------------------------------------------
+       * Bottom: the keyboard, holding a Cmaj7
+       * ------------------------------------------------------------- */
+
+      const KEYS_TOP = 520
+      add(scene, 'rect', { x: 0, y: KEYS_TOP - 4, width: 1200, height: 4, fill: C('gray-2') })
+      const whiteWidth = 1200 / 35 // five octaves of white keys
+      const held = new Set([48, 52, 55, 59, 64]) // C3 E3 G3 B3 E4
+      const whiteSteps = [0, 2, 4, 5, 7, 9, 11]
+      const blackSteps = [1, 3, 6, 8, 10]
+      const blackOffsets = { 1: 0.62, 3: 1.72, 6: 3.6, 8: 4.68, 10: 5.76 }
+      for (let index = 0; index < 35; index++) {
+        const midi = 36 + Math.floor(index / 7) * 12 + whiteSteps[index % 7]
+        const x = index * whiteWidth
+        add(scene, 'rect', { x: x + 0.5, y: KEYS_TOP, width: whiteWidth - 1, height: 110, fill: held.has(midi) ? C('select-5') : C('gray-6') })
+        if (index % 7 === 0) {
+          add(scene, 'text', { x: x + 4, y: KEYS_TOP + 102, fill: held.has(midi) ? C('gray-0') : C('gray-3'), 'font-size': 9 }, `C${Math.floor(index / 7) + 2}`)
+        }
+      }
+      for (let octave = 0; octave < 5; octave++) {
+        for (const step of blackSteps) {
+          const midi = 36 + octave * 12 + step
+          const x = (octave * 7 + blackOffsets[step]) * whiteWidth
+          add(scene, 'rect', { x, y: KEYS_TOP, width: whiteWidth * 0.62, height: 68, fill: held.has(midi) ? C('select-5') : C('gray-0') })
+        }
+      }
+
+      document.fonts.ready.then(() => document.body.setAttribute('data-ready', 'true'))
+    </script>
+  </body>
+</html>

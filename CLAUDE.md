@@ -13,6 +13,7 @@ The package manager is pnpm (`pnpm-lock.yaml`). Do not use npm or yarn; they wou
 - `pnpm typecheck`: `tsc -b`
 - `pnpm test`: run all tests once with Vitest
 - `pnpm test:watch`: Vitest in watch mode
+- `pnpm brand`: re-render the raster icons, favicon.ico and the share image into `public/` with a local Chrome (`brand/render.mjs`; add `--screenshots <dev server URL>` for the manifest's install screenshots)
 - `pnpm release`: build and upload `dist/` to Cloudflare by hand (CI normally does this)
 - Single test file: `pnpm vitest run src/theory/theory.test.ts`
 - Single test by name: `pnpm vitest run -t "spells chords correctly"`
@@ -54,7 +55,8 @@ The style is clean techno vector: solid lines and geometric shapes, mostly monoc
 - Dark mode first and only: light on a dark background. Do not add a light theme or `prefers-color-scheme` switching.
 - A 7-step grayscale palette is the whole UI palette: `--gray-0` (darkest, page background) to `--gray-6` (lightest) in `src/styles/tokens.css`, defined in OKLCH. Reference tokens everywhere; no ad hoc color values in component CSS.
 - Intent colors are tone scales, not single values: `--intent-select-N`, `--intent-positive-N`, `--intent-caution-N`, `--intent-negative-N` with N from 1 to 6. Step N has the same lightness as `--gray-N`, so a tone can replace a gray at the same step (lower steps for disabled or subdued states). There is no unsuffixed `--intent-select`.
-- Places that cannot use CSS variables hardcode sRGB hex equivalents of the tokens: `theme-color` in `index.html`, the manifest colors in `vite.config.ts`, and the icons in `public/` (`#0f0e0d` for `--gray-0`, `#a09a96` for `--gray-6`). Update them if those tokens change.
+- Places that cannot use CSS variables hardcode sRGB hex equivalents of the tokens: `theme-color` in `index.html`, the manifest colors in `vite.config.ts`, the SVG icons in `public/` (`#0f0e0d` for `--gray-0`, `#a09a96` for `--gray-6`), and the share image source `brand/og.html` (all seven grays and the select tone). Update them if those tokens change, then run `pnpm brand` to re-render the PNGs and `favicon.ico`.
+- Sharing metadata (Open Graph, Twitter card, JSON-LD) is in `index.html` and points at `https://sonitor.music/og-image.png`; the share image is a scene of the app drawn under the same rules (solid strokes, select colour only for active things).
 - Solid colors are rare and only signal intent (for example selection, error, active note). Never use color as decoration.
 - No gradients of any kind. This also rules out gradient-like effects such as soft shadows and glows; use solid fills and strokes.
 - The UI font is Share Tech Mono (`--font-ui`), self-hosted through `@fontsource/share-tech-mono` so it works offline. It has a single weight (400) and only Latin glyphs: do not use bold for emphasis (use the gray scale or size), and check that music symbols such as ♯ ♭ ♮ ° ø render acceptably, since they fall back to another font.
