@@ -1,0 +1,307 @@
+/*
+ * The rack (Rack.tsx), its launcher (Launcher.tsx), the command palette
+ * (CommandPalette.tsx) and the workspace dialog (WorkspaceControl.tsx).
+ */
+
+/* Each module's frame: the drag target, and what a reveal scrolls to and focuses. */
+.module {
+  position: relative;
+  outline: none;
+}
+
+.module.is-dragging {
+  opacity: 0.4;
+}
+
+/* Where a dragged module will land: a bar in the select colour along the top or bottom edge. */
+.module.drop-before::before,
+.module.drop-after::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: var(--layer-raised);
+  height: var(--stroke-module);
+  background: var(--intent-select-5);
+}
+
+.module.drop-before::before {
+  top: 0;
+}
+
+.module.drop-after::after {
+  bottom: 0;
+}
+
+/* The tile after the last module that opens the launcher. */
+.rack-add {
+  padding: var(--space-2);
+}
+
+.rack-add-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--grid) * 8);
+  padding: 0 var(--space-2);
+  border: var(--stroke) solid var(--gray-2);
+  border-radius: 0;
+  background: transparent;
+  color: var(--gray-5);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rack-add-button:hover {
+  border-color: var(--gray-5);
+  color: var(--gray-6);
+}
+
+.rack-add-count {
+  padding-left: var(--space-1);
+  color: var(--gray-4);
+  font-size: 12px;
+}
+
+/* With nothing open, the catalog fills the work area. */
+.rack-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: calc(var(--grid) * 120);
+  padding: var(--space-3);
+}
+
+/*
+ * The jump strip for phones: one long column of modules needs a way to the
+ * one you want. Sticks to the top of the scrolling area; hidden where there
+ * is room for columns.
+ */
+.rack-nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-raised);
+  display: none;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  overflow-x: auto;
+  border-bottom: var(--stroke) solid var(--gray-2);
+  background: var(--gray-0);
+  scrollbar-width: none;
+}
+
+.rack-nav .chip {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .rack-nav {
+    display: flex;
+  }
+
+  /* Scrolled-to modules stop below the strip, not under it. */
+  .module {
+    scroll-margin-top: calc(var(--space-3) + var(--space-2) + var(--stroke));
+  }
+}
+
+/* The catalog: a captioned group per category, each a grid of cards. */
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.catalog-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.catalog-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--grid) * 32), 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: calc(var(--grid) * 10);
+  padding: var(--space-2);
+  border: var(--stroke) solid var(--gray-2);
+  border-radius: 0;
+  background: var(--gray-1);
+  color: var(--gray-5);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-card:hover {
+  border-color: var(--gray-4);
+  color: var(--gray-6);
+}
+
+.catalog-card .icon {
+  flex: none;
+}
+
+.catalog-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--grid) / 2);
+}
+
+.catalog-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--gray-6);
+}
+
+/* An open tool is marked by a small label in the select colour, since it is active in the rack. */
+.catalog-card-state {
+  color: var(--intent-select-6);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.catalog-card-description {
+  color: var(--gray-4);
+  font-size: 12px;
+}
+
+/*
+ * The launcher: the catalog floating over the modules, from the top of the
+ * work area, never down over the instruments.
+ */
+.launcher {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--layer-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: calc(var(--grid) * 120);
+  max-height: calc(100% - var(--space-4));
+  margin: 0 auto;
+  padding: var(--space-2);
+  overflow-y: auto;
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-0);
+}
+
+.launcher-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.launcher-title {
+  color: var(--gray-4);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.launcher-header .panel-subline {
+  flex: 1;
+  font-size: 12px;
+}
+
+/* The command palette: a search box with its results, hanging from the top centre of the work area. */
+.palette {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  z-index: var(--layer-overlay);
+  display: flex;
+  flex-direction: column;
+  width: min(calc(var(--grid) * 80), calc(100% - var(--space-4)));
+  max-height: calc(100% - var(--space-4));
+  border: var(--stroke) solid var(--gray-3);
+  background: var(--gray-1);
+  transform: translateX(-50%);
+}
+
+.palette-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-bottom: var(--stroke) solid var(--gray-2);
+}
+
+.palette-list {
+  margin: 0;
+  padding: var(--space-1) 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.palette-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--space-4);
+  padding: 0 var(--space-2);
+  color: var(--gray-5);
+  cursor: pointer;
+}
+
+.palette-option[aria-selected='true'] {
+  background: var(--gray-2);
+  color: var(--gray-6);
+  box-shadow: inset var(--stroke-bold) 0 0 var(--intent-select-5);
+}
+
+.palette-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-hint {
+  flex: none;
+  color: var(--gray-4);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.palette-empty {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--gray-4);
+}
+
+/* The save workspace dialog. */
+.workspace-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.workspace-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

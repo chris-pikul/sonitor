@@ -25,6 +25,16 @@ export type InstrumentView = 'piano' | 'guitar' | 'both'
  */
 export type ScaleDisplay = 'off' | 'dim' | 'fill'
 
+/** A set of open tools saved under a name (see widgets/registry.ts for the built-in ones). */
+export interface SavedWorkspace {
+  readonly name: string
+  /** Tool ids, in rack order. */
+  readonly tools: readonly string[]
+}
+
+/** The tools open when nothing has been saved yet. */
+export const DEFAULT_RACK: readonly string[] = ['scale', 'circle', 'progression', 'timing']
+
 export interface Settings {
   /** Id of the selected instrument (see audio/instruments.ts). */
   readonly instrument: string
@@ -54,6 +64,12 @@ export interface Settings {
   readonly progressionLoop: boolean
   /** Whether chords are voiced to move smoothly into each other, rather than all in root position. */
   readonly progressionSmooth: boolean
+  /** Ids of the tools open in the rack, in order (see widgets/registry.ts). Unknown ids are ignored. */
+  readonly rack: readonly string[]
+  /** Ids of open tools folded down to their title bar. */
+  readonly rackCollapsed: readonly string[]
+  /** Workspaces the user saved, in the order they were saved. */
+  readonly workspaces: readonly SavedWorkspace[]
   /** Whether the chord reference is pulled out from its dock at the right of the work area. */
   readonly chordDockOpen: boolean
   /** Which instruments the instrument panel shows. */
@@ -91,6 +107,9 @@ export const settings = createStore<Settings>({
   progressionBeats: 4,
   progressionLoop: true,
   progressionSmooth: true,
+  rack: DEFAULT_RACK,
+  rackCollapsed: [],
+  workspaces: [],
   chordDockOpen: true,
   instrumentView: 'piano',
   instrumentCollapsed: false,

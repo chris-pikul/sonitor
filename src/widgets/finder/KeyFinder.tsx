@@ -8,10 +8,11 @@
  */
 
 import { useEffect, useState } from 'react'
-import { Group, IconButton, Toggle } from '../../components/controls.tsx'
+import { IconButton, Toggle } from '../../components/controls.tsx'
 import { Select } from '../../components/dropdown.tsx'
 import { useStore } from '../../lib/store.ts'
 import { session } from '../../state/session.ts'
+import { ui } from '../../state/ui.ts'
 import { chromaToNote, formatNote, formatScale } from '../../theory/index.ts'
 import { SCOPES, findKeys } from './search.ts'
 import type { FinderScope } from './search.ts'
@@ -28,15 +29,17 @@ const SCOPE_ITEMS = (Object.keys(SCOPES) as FinderScope[]).map((value) => ({
 export function KeyFinderButton() {
   const open = useStore(session, (state) => state.selecting)
   return (
-    <Group label="Tools">
-      <Toggle
-        pressed={open}
-        onChange={(value) => session.set({ selecting: value })}
-        description="Find the key from notes picked on the keyboard"
-      >
-        Find key
-      </Toggle>
-    </Group>
+    <Toggle
+      pressed={open}
+      onChange={(value) => {
+        session.set({ selecting: value })
+        // One overlay at a time: the key finder and the launcher share the corner.
+        if (value) ui.set({ launcherOpen: false })
+      }}
+      description="Find the key from notes picked on the keyboard"
+    >
+      Find key
+    </Toggle>
   )
 }
 

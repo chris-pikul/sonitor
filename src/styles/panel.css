@@ -24,12 +24,12 @@
   background: var(--gray-2);
 }
 
-/* Modules are divided by the heavy rule; the last in a column runs on to the bottom instead. */
-.masonry-item > .panel {
+/* Modules (each in the rack's .module frame) are divided by the heavy rule; the last in a column runs on to the bottom instead. */
+.masonry-item > .module > .panel {
   border: 0;
 }
 
-.masonry-item:not([data-last='true']) > .panel {
+.masonry-item:not([data-last='true']) > .module > .panel {
   border-bottom: var(--stroke-module) solid var(--gray-2);
 }
 
@@ -252,4 +252,67 @@
 
 .text-input:hover {
   border-color: var(--gray-5);
+}
+
+/*
+ * Module controls, when a panel sits in the rack (see Panel.tsx): a drag
+ * handle before the title, the title itself as a fold button, and the fold
+ * and menu buttons after a hairline at the end of the title bar.
+ */
+.panel-drag {
+  display: inline-flex;
+  margin-left: calc(var(--space-1) * -1);
+  color: var(--gray-3);
+  cursor: grab;
+}
+
+.panel-drag:hover {
+  color: var(--gray-5);
+}
+
+.panel-drag:active {
+  cursor: grabbing;
+}
+
+.panel-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel-title-button {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.panel-title-button:hover {
+  color: var(--gray-6);
+}
+
+.panel-module-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-1);
+  border-left: var(--stroke) solid var(--gray-2);
+}
+
+/* A folded panel is its title bar alone. */
+.panel-body[hidden] {
+  display: none;
+}
+
+.panel.is-collapsed .panel-header {
+  border-bottom: 0;
 }

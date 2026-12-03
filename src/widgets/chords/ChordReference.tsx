@@ -41,6 +41,7 @@ import {
 } from '../../theory/index.ts'
 import type { Chord, Note, Scale } from '../../theory/index.ts'
 import { searchChords } from './search.ts'
+import { chordSearch } from './state.ts'
 import './chords.css'
 
 /** Root names used when there is no scale to spell them by: the usual names for chord roots. */
@@ -170,7 +171,8 @@ function ChordDetail({ chord, scale }: { readonly chord: Chord; readonly scale: 
  */
 export function ChordReference({ controls }: { readonly controls?: ReactNode }) {
   const scale = useStore(session, (state) => state.scale)
-  const [query, setQuery] = useState('')
+  const query = useStore(chordSearch, (state) => state.query)
+  const setQuery = (text: string) => chordSearch.set({ query: text })
   const [chosenRoot, setChosenRoot] = useState<number | undefined>(undefined)
   const [chosenType, setChosenType] = useState<string | undefined>(undefined)
 

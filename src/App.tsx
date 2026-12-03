@@ -1,20 +1,23 @@
 import './App.css'
-import { Masonry } from './components/Masonry.tsx'
+import { Group } from './components/controls.tsx'
 import { TooltipGroup } from './components/floating.tsx'
 import { ScalePicker } from './widgets/ScalePicker.tsx'
 import { ChordDock } from './widgets/chords/ChordDock.tsx'
-import { CircleOfFifths } from './widgets/circle/CircleOfFifths.tsx'
-import { ProgressionPanel } from './widgets/progression/ProgressionPanel.tsx'
-import { ScalePanel } from './widgets/scale/ScalePanel.tsx'
 import { TempoControl } from './widgets/TempoControl.tsx'
-import { TimingPanel } from './widgets/timing/TimingPanel.tsx'
 import { TuningControl } from './widgets/TuningControl.tsx'
 import { KeyFinder, KeyFinderButton } from './widgets/finder/KeyFinder.tsx'
 import { Instrument } from './widgets/instrument/Instrument.tsx'
+import { CommandPalette, PaletteButton } from './widgets/rack/CommandPalette.tsx'
+import { Launcher, LauncherButton } from './widgets/rack/Launcher.tsx'
+import { Rack } from './widgets/rack/Rack.tsx'
+import { WorkspaceControl } from './widgets/rack/WorkspaceControl.tsx'
 
 /**
- * The app shell: a header, a scrolling work area for widgets, and the
- * instrument panel fixed along the bottom.
+ * The app shell: a header, a work area, and the instrument panel fixed along
+ * the bottom. The work area holds the rack of tools the user has open, and
+ * the chord reference docked at the right; the instruments and the chord
+ * reference are always present, everything in the rack is optional (see
+ * widgets/registry.ts).
  */
 export default function App() {
   return (
@@ -26,25 +29,27 @@ export default function App() {
             <ScalePicker />
             <TempoControl />
             <TuningControl />
-            <KeyFinderButton />
+            <WorkspaceControl />
+            <Group label="Tools">
+              <LauncherButton />
+              <KeyFinderButton />
+              <PaletteButton />
+            </Group>
           </div>
         </header>
         {/*
-          The work area: the modules, flowing in columns, and the chord reference
-          docked at the right. Popover tools float over the modules, leaving the
-          dock and the instruments free.
+          The work area: the rack, and the chord reference docked at the right.
+          Overlays (the launcher, the key finder, the command palette) float over
+          the rack, leaving the dock and the instruments free.
         */}
         <div className="app-work">
           <div className="app-modules">
             <main className="app-main">
-              <Masonry>
-                <ScalePanel key="scale" />
-                <CircleOfFifths key="circle" />
-                <ProgressionPanel key="progression" />
-                <TimingPanel key="timing" />
-              </Masonry>
+              <Rack />
             </main>
+            <Launcher />
             <KeyFinder />
+            <CommandPalette />
           </div>
           <ChordDock />
         </div>
